@@ -45,7 +45,7 @@ const Memberships = () => {
             <div className="membershipPage_banner" ref={bannerRef} style={{ backgroundImage: `url(${urlFor(pageData.banner.backgroundImage).url()})` }}>
                 <Navbar />
                 <div ref={bannerTitleRef} className={`membershipPage_banner_heading ${isBannerLight ? 'banner-title--on-light' : ''}`}>
-                    <h1>MEMBERSHIP PLANS</h1>
+                    <h1>{pageData.banner?.heading?.trim() || 'MEMBERSHIP PLANS'}</h1>
                 </div>
             </div>
             {
@@ -238,7 +238,7 @@ const Memberships = () => {
                             <img src={urlFor(pageData.summerCamp.image).url()} alt="Summer Camp" />
                         </div>
                         <div className="membershipPage_Sc_content_list">
-                            {pageData?.summerCamp.features.map((feature, index) => (
+                            {pageData?.summerCamp?.features?.map((feature, index) => (
                                 <div key={index} className="membershipPage_Sc_content_list_item">
                                     <img src={urlFor(feature.icon).url()} alt="" />
                                     <p>{feature.description}</p>
