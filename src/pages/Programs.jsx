@@ -13,7 +13,7 @@ import useBannerTitleContrast from '../hooks/useBannerTitleContrast';
 const Staff = () => {
     const [pageData, setPageData] = useState(null);
     const [staffBanner, setStaffBanner] = useState(null);
-    const [selectedTab, setSelectedTab] = useState('adult'); // default to adult
+    const [selectedTab, setSelectedTab] = useState(null); // null = use the default below
     const bannerImage = staffBanner || pageData?.banner?.backgroundImage;
     const bannerRef = useRef(null);
     const bannerTitleRef = useRef(null);
@@ -64,6 +64,14 @@ const Staff = () => {
 
     if (!pageData) return <Loading />;
 
+    // Default to Junior; fall back to Adult if Junior is switched off in Sanity.
+    // A tab the visitor clicked wins, as long as that section is still enabled.
+    const defaultTab = pageData.showJuniorProgramming ? 'junior' : 'adult';
+    const clickedTabEnabled =
+        (selectedTab === 'adult' && pageData.showAdultProgramming) ||
+        (selectedTab === 'junior' && pageData.showJuniorProgramming);
+    const activeTab = clickedTabEnabled ? selectedTab : defaultTab;
+
     return (
         <div className='staffPage'>
             <div
@@ -85,7 +93,7 @@ const Staff = () => {
                 {pageData.showAdultProgramming && (
                     <button
                         onClick={() => setSelectedTab('adult')}
-                        className={`program_btn ${selectedTab === 'adult' ? 'active' : ''}`}
+                        className={`program_btn ${activeTab === 'adult' ? 'active' : ''}`}
                     >
                         Adult Programming
                     </button>
@@ -93,7 +101,7 @@ const Staff = () => {
                 {pageData.showJuniorProgramming && (
                     <button
                         onClick={() => setSelectedTab('junior')}
-                        className={`program_btn ${selectedTab === 'junior' ? 'active' : ''}`}
+                        className={`program_btn ${activeTab === 'junior' ? 'active' : ''}`}
                     >
                         Junior Programming
                     </button>
@@ -101,7 +109,7 @@ const Staff = () => {
             </div>
 
             {/* Adult Programming Section */}
-            {selectedTab === 'adult' && pageData.showAdultProgramming && (
+            {activeTab === 'adult' && pageData.showAdultProgramming && (
                 <div className="membershipPage_ap">
                     <div className="membershipPage_ap_heading">
                         <h1>{pageData.adultProgramming.heading}</h1>
@@ -141,7 +149,8 @@ const Staff = () => {
             )}
 
             {/* Junior Programming Section */}
-            {selectedTab === 'junior' && pageData.showJuniorProgramming && (
+            {activeTab === 'junior' && pageData.showJuniorProgramming && (
+                <>
                 <div className="membershipPage_jp">
                     <div className="membershipPage_jp_heading">
                         <h1>{pageData.juniorProgramming.heading}</h1>
@@ -168,6 +177,37 @@ const Staff = () => {
                         ))}
                     </div>
                 </div>
+
+                {/* Summer Camp flyer - managed in Sanity under Membership > Summer Camp */}
+                {pageData.showSummerCamp && pageData.summerCamp?.image && (
+                    <div className="membershipPage_Sc">
+                        {pageData.summerCamp.heading && (
+                            <div className="membershipPage_Sc_heading">
+                                <h1>{pageData.summerCamp.heading}</h1>
+                            </div>
+                        )}
+                        <div className="membershipPage_Sc_content">
+                            <div className="membershipPage_Sc_content_img">
+                                <img src={urlFor(pageData.summerCamp.image).url()} alt={pageData.summerCamp.heading || 'Summer Camp'} />
+                            </div>
+                            <div className="membershipPage_Sc_content_list">
+                                {pageData.summerCamp.features?.map((feature, index) => (
+                                    <div key={index} className="membershipPage_Sc_content_list_item">
+                                        {feature.icon && <img src={urlFor(feature.icon).url()} alt="" />}
+                                        <p>{feature.description}</p>
+                                    </div>
+                                ))}
+                                {pageData.summerCamp.SubHeading && <h2>{pageData.summerCamp.SubHeading}</h2>}
+                                {pageData.summerCamp.registerButtonLink && (
+                                    <a href={pageData.summerCamp.registerButtonLink} target="_blank" rel="noreferrer">
+                                        <button>{pageData.summerCamp.registerButtonText || 'Register Now'}</button>
+                                    </a>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+                </>
             )}
 
             <Footer />
