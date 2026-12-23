@@ -1,27 +1,3 @@
-@import url("https://fonts.cdnfonts.com/css/caecilia-lt-pro");
-@import url("https://fonts.cdnfonts.com/css/gotham-9");
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&display=swap");
-
-:root {
-  --primary-color: #2a328f;
-  --text-color: #484646;
-  --white: #fff;
-  --shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-  --secondary: #f1f5f9;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: "Inter", sans-serif;
-  line-height: 1.6;
-  color: var(--text-color);
-}
-
 .galleryPage {
   max-width: 100%;
   overflow-x: hidden;
@@ -215,13 +191,29 @@ body {
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  font-family: "Gotham 9", sans-serif;
+  font-family: var(--font-sans);
   transition: opacity 0.3s ease;
 }
 
 .galleryPage_review_navigation button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.galleryPage_podcast {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--surface-muted);
+  padding: 1rem;
+  margin-bottom: 10vh;
+}
+
+@media (max-width: 768px) {
+  .galleryPage_podcast {
+    padding: 4rem 2rem;
+  }
 }
 
 .galleryPage_podcast_heading {

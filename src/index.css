@@ -1,57 +1,270 @@
-@import url("https://fonts.cdnfonts.com/css/caecilia-lt-pro");
-@import url("https://db.onlinewebfonts.com/c/924ee4158324c02e3e0d62e54cafd14f?family=Gotham+Book");
+/* =========================================================================
+   Global foundation: design tokens, base elements, shared components.
+   Plus Jakarta Sans is loaded once in index.html.
+   ========================================================================= */
 
 :root {
+  /* Typeface */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Colour theme (unchanged brand values) */
   --primary-color: #2a328f;
+  --primary-hover: #3a43a5;
+  --primary-deep: #141a5c;
+  --text-color: #2a328f;
+  --text-muted: #484646;
+  --white: #fff;
+  --background-light: #f1f5f9;
+  --secondary: #f1f5f9;
+  --surface-muted: #e4e4e7;
+  --blue-light: #e0f2fe;
+  --blue-text: #0369a1; /* darkened from #38bdf8 to pass WCAG AA on --blue-light */
+  --green-light: #dcfce7;
+  --green-text: #15803d; /* darkened from #16a34a to pass WCAG AA on --green-light */
+  --court-red: #c62828; /* court-line red: feature ticks, court motifs */
+
+  /* Navbar glass */
   --background-color: rgba(255, 255, 255, 0.25);
   --border-color: rgba(255, 255, 255, 0.18);
   --nav-background: rgba(255, 252, 252, 0.5);
-  --text-color: #2a328f;
   --active-text-color: #fff;
-  --heading: "Caecilia LT Pro", sans-serif;
-  --heading-size: clamp(1.2rem, 1.7rem, 2.2rem);
-  --sub-heading: "Gotham Book", sans-serif;
-  --sub-heading-size: clamp(1rem, 1.1rem, 1.5rem);
+
+  /* Type scale (fluid) */
+  --fs-xs: 0.8125rem;
+  --fs-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --fs-body: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+  --fs-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --fs-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --fs-h2: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --fs-h1: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  --fs-banner: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  --fs-display: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+
+  /* Legacy aliases kept for page stylesheets */
+  --heading: var(--font-sans);
+  --sub-heading: var(--font-sans);
+  --heading-size: var(--fs-h1);
+  --sub-heading-size: var(--fs-h3);
+
+  /* Spacing scale */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-section: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 2.5rem);
+  --container: 1200px;
+
+  /* Shape and depth */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+  --shadow-card: 0 1px 3px rgba(20, 26, 92, 0.06), 0 8px 24px rgba(20, 26, 92, 0.08);
+  --shadow-card-hover: 0 2px 6px rgba(20, 26, 92, 0.08), 0 16px 36px rgba(20, 26, 92, 0.14);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-height: 72px;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  color: var(--text-color);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+video {
+  max-width: 100%;
 }
 
 a {
-  color: #2a328f;
+  color: var(--primary-color);
+  text-decoration: none;
 }
 
-/* Banner titles sitting on a light part of the banner image */
-div.banner-title--on-light h1 {
-  color: var(--primary-color);
-  /* soft halo keeps it readable where the title crosses darker patches */
-  text-shadow: 0 0 12px rgba(255, 255, 255, 0.9), 0 0 4px rgba(255, 255, 255, 0.9);
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: rgba(42, 50, 143, 0.16);
+  color: var(--primary-deep);
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-sans);
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
 h1 {
-  font-family: var(--heading);
-  font-size: var(--heading-size);
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 h2,
 h3,
-h4,
-.Home_join_innerBox h1 {
-  font-family: var(--sub-heading);
-  font-size: var(--sub-heading-size);
+h4 {
+  font-size: var(--fs-h3);
   font-weight: 600;
 }
 
-p,
-.galleryPage_podcast_suggestion_item_content h4,
-.Footer_subscribe_banner_nav_navigation a {
-  font-family: "Gotham Book";
-  font-size: clamp(0.8rem, 1rem, 1.3rem);
+h3 {
+  font-weight: 800;
 }
 
-button {
-  font-family: "Gotham Book";
+p {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
 }
 
-.Homepage_card_box1_price1,
-.Homepage_card_box1_price2,
+li {
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Shared button ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0.625rem 1.5rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+
+.btn--primary {
+  background-color: var(--primary-color);
+  color: var(--white);
+}
+
+.btn--primary:hover {
+  background-color: var(--primary-hover);
+  color: var(--white);
+}
+
+.btn--outline {
+  background-color: var(--white);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.btn--outline:hover {
+  background-color: var(--primary-color);
+  color: var(--white);
+}
+
+.btn--light {
+  background-color: var(--white);
+  color: var(--primary-color);
+}
+
+.btn--light:hover {
+  background-color: var(--blue-light);
+}
+
+.btn--ghost-light {
+  background-color: transparent;
+  border-color: rgba(255, 255, 255, 0.85);
+  color: var(--white);
+}
+
+.btn--ghost-light:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--white);
+}
+
+.btn--lg {
+  min-height: 52px;
+  padding: 0.875rem 2rem;
+  font-size: var(--fs-body);
+}
+
+.btn[disabled],
+.btn[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Banner titles on light images (used by inner pages) ---------- */
+
+div.banner-title--on-light h1 {
+  color: var(--primary-color);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.9), 0 0 4px rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- Inner-page typography (kept global; sizes made fluid) ---------- */
+
+.galleryPage_podcast_suggestion_item_content h4 {
+  font-size: var(--fs-body);
+}
+
 .galleryPage_podcast_suggestion_item_content h3,
 .membershipPage_box1_card_content_price1,
 .membershipPage_box1_card_content_price2,
@@ -61,8 +274,7 @@ button {
 .membershipPage_wps_cards_card_price3,
 .membershipPage_ap_cards_prices_priceBox,
 .membershipPage_jp_cards_prices_priceBox {
-  font-family: "Gotham Book";
-  font-size: clamp(0.5rem, 0.8rem, 1rem);
+  font-size: var(--fs-xs);
 }
 
 .membershipPage_banner_heading h1,
@@ -70,281 +282,26 @@ button {
 .galleryPage_banner h1,
 .aboutPage_banner_heading h1,
 .contactPage_banner_heading h1 {
-  font-family: var(--heading);
-  font-size: clamp(1.5rem, 2rem, 2.5rem);
+  font-size: var(--fs-banner);
 }
 
-li,
 .staffPage_box_right_content_button a button,
 .staffPage_box_content_button a button,
 .membershipPage_wps_cards_card_caption,
-.membershipPage_wps_cards_card_caption p,
-.Footer_box2_box1,
-.Footer_box2_box3 {
-  font-family: "Gotham Book";
-  font-size: clamp(0.5rem, 0.8rem, 1rem);
+.membershipPage_wps_cards_card_caption p {
+  font-size: var(--fs-small);
   font-weight: 500;
 }
 
 .gallery_podcast_main_box_content h2 {
   margin-bottom: 0.5rem;
+  font-size: var(--fs-h3);
+  font-weight: 800;
 }
 
-.gallery_podcast_main_box_content h2,
-h3 {
-  font-family: var(--sub-heading);
-  font-size: var(--sub-heading-size);
-  font-weight: 900;
-}
-
-.navbar {
-  width: 100%;
-  height: 80px;
-  background: var(--background-color);
-  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-  backdrop-filter: blur(1.5px);
-  -webkit-backdrop-filter: blur(1.5px);
-  border: 1px solid var(--border-color);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 20px;
-  box-sizing: border-box;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  transition: transform 0.3s ease;
-}
-
-.navbar--hidden {
-  transform: translateY(-100%);
-}
-
-.navbar__logo img {
-  height: 50px;
-  width: auto;
-}
-
-.navbar__navigation {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: var(--nav-background);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 25px;
-  border: 1px solid var(--border-color);
-  padding: 5px;
-}
-
-.navbar__link {
-  text-decoration: none;
-  color: var(--text-color);
-
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
-  transition: all 0.3s ease;
-  font-family: "Caecilia LT Pro", sans-serif;
-  font-weight: 600;
-}
-
-.navbar__link--active {
-  background-color: var(--primary-color);
-  color: var(--active-text-color);
-  font-family: "Caecilia LT Pro", sans-serif;
-}
-
-.navbar__right-menu {
+.membershipPage_ap_cards_button {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-
-.navbar__right-menu img {
-  height: 40px;
-  width: auto;
-}
-
-.navbar__button {
-  color: var(--active-text-color);
-  background-color: var(--primary-color);
-  border: none;
-  border-radius: 25px;
-  padding: 0.5rem 1rem;
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: "Caecilia LT Pro", sans-serif;
-}
-
-.navbar__hamburger {
-  display: none;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  color: var(--primary-color);
-}
-
-@media (max-width: 1024px) {
-  .navbar__logo img {
-    height: 30px;
-    width: auto;
-  }
-  .navbar {
-    flex-wrap: wrap;
-    height: 8vh;
-    padding: 10px;
-  }
-
-  .navbar__navigation {
-    flex-basis: 100%;
-    order: 3;
-    margin-top: 10px;
-  }
-
-  .navbar__right-menu {
-    order: 2;
-  }
-}
-
-@media (max-width: 768px) {
-  h1 {
-    font-family: var(--heading);
-    font-size: clamp(1rem, 1.25rem, 1.5rem);
-  }
-
-  h2,
-  h3,
-  h4 {
-    font-family: var(--sub-heading);
-    font-size: clamp(0.7rem, 0.8rem, 1rem);
-    font-weight: 600;
-  }
-
-  .Footer_subscribe_banner_nav_navigation a,
-  .navbar__link,
-  li {
-    font-family: var(--sub-heading);
-    font-size: clamp(0.7rem, 0.8rem, 1rem);
-  }
-
-  p .galleryPage_podcast_suggestion_item_content {
-    font-family: "Gotham Book";
-    font-size: clamp(0.5rem, 0.6rem, 0.7rem);
-  }
-  .Home_join_innerBox h1 {
-    font-size: 1rem;
-  }
-
-  .membershipPage_banner_heading h1,
-  .StaffPage_banner_heading h1,
-  .galleryPage_banner h1,
-  .aboutPage_banner_heading h1,
-  .contactPage_banner_heading h1 {
-    font-family: var(--heading);
-    font-size: 1.35rem;
-  }
-
-  button {
-    font-family: "Gotham Book";
-  }
-  .Home_Ourstrength_heading h2 {
-    font-size: clamp(0.6rem, 0.8rem, 1rem);
-    text-align: justify;
-  }
-
-  .Homepage_card_box1_price1,
-  .Homepage_card_box1_price2,
-  .galleryPage_podcast_suggestion_item_content h3,
-  .membershipPage_box1_card_content_price1,
-  .membershipPage_box1_card_content_price2,
-  .membershipPage_box1_card_content_price_price3,
-  .membershipPage_wps_cards_card_price1,
-  .membershipPage_wps_cards_card_price2,
-  .membershipPage_wps_cards_card_price3,
-  .membershipPage_ap_cards_prices_priceBox,
-  .membershipPage_jp_cards_prices_priceBox,
-  .staffPage_box_right_content_button a button,
-  .staffPage_box_content_button a button {
-    font-family: "Gotham Book";
-    font-size: clamp(0.5rem, 0.65rem, 0.8rem);
-  }
-
-  .membershipPage_wps_cards_card_caption p {
-    font-family: "Gotham Book";
-    font-size: clamp(0.5rem, 0.6rem, 0.7rem);
-    font-weight: 500;
-  }
-
-  .gallery_podcast_main_box_content h2 {
-    margin-bottom: 0.5rem;
-  }
-
-  .gallery_podcast_main_box_content h2 {
-    font-family: var(--sub-heading);
-    font-size: var(--sub-heading-size);
-    font-weight: 900;
-  }
-  .gallery_podcast_main_box_content h3 {
-    font-size: clamp(0.6rem, 0.8rem, 1rem);
-    margin-bottom: 0.5rem;
-    text-align: justify;
-  }
-
-  .navbar {
-    flex-direction: row;
-    align-items: center;
-    padding: 10px;
-  }
-
-  .navbar__hamburger {
-    display: block;
-    order: 3;
-  }
-
-  .navbar__navigation {
-    display: none;
-    flex-direction: column;
-    position: absolute;
-    top: 80px;
-    left: 0;
-    right: 0;
-    background: var(--background-color);
-    border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
-    padding: 10px;
-    z-index: 1000;
-  }
-
-  .navbar__navigation--open {
-    display: flex;
-    background-color: #fff;
-    z-index: 100000;
-    margin: 0.5rem;
-  }
-
-  .navbar__link {
-    width: 100%;
-    text-align: center;
-    padding: 0.5rem;
-  }
-
-  .navbar__right-menu {
-    display: none;
-  }
-  .navbar__logo img {
-    height: 30px;
-    width: auto;
-  }
-}
-
-.membershipPage_ap_cards_button{
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 1.5rem;
-
+  justify-content: flex-end;
+  gap: 1.5rem;
 }

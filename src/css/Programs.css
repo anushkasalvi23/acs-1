@@ -1,0 +1,316 @@
+/* =========================================================================
+   Programs page. Scoped under .programsPage; tokens from index.css.
+   Cards follow the Memberships plan-card style.
+   ========================================================================= */
+
+.programsPage {
+  --prog-border: #e4e7ef;
+}
+
+.programsPage main ul,
+.programsPage main li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-indent: 0;
+}
+
+.programsPage .Prog_container {
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.programsPage .Prog_section {
+  padding: var(--space-section) 0;
+}
+
+.programsPage .Prog_section_title {
+  margin-bottom: var(--space-2xl);
+  color: var(--primary-color);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ---------- Banner ---------- */
+
+.programsPage .Prog_banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: clamp(20rem, 55svh, 34rem);
+  padding: calc(var(--nav-height) + var(--space-xl)) var(--gutter) clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  background: var(--primary-deep) center 25% / cover no-repeat;
+}
+
+.programsPage .Prog_banner_heading {
+  text-align: center;
+}
+
+.programsPage .Prog_banner_heading h1 {
+  color: var(--white);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 16px rgba(20, 26, 92, 0.45);
+}
+
+.programsPage .Prog_banner_heading.banner-title--on-light h1 {
+  color: var(--primary-color);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.9), 0 0 4px rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- Tabs (segmented toggle) ---------- */
+
+.programsPage .Prog_tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto var(--space-2xl);
+  padding: 5px;
+  gap: 4px;
+  border: 1px solid var(--prog-border);
+  border-radius: var(--radius-pill);
+  background: var(--background-light);
+}
+
+.programsPage .Prog_tab {
+  flex: 1 1 auto;
+  min-height: 46px;
+  padding: 0.6rem 1.5rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--primary-color);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+}
+
+.programsPage .Prog_tab:hover:not(.is-selected) {
+  background: rgba(42, 50, 143, 0.08);
+}
+
+.programsPage .Prog_tab.is-selected {
+  background: var(--primary-color);
+  color: var(--white);
+  box-shadow: 0 4px 12px rgba(42, 50, 143, 0.25);
+}
+
+/* ---------- Program cards ---------- */
+
+.programsPage .Prog_programs {
+  --prog-gap: clamp(1.25rem, 0.9rem + 1.2vw, 1.75rem);
+}
+
+.programsPage .Prog_grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--prog-gap);
+}
+
+.programsPage .Prog_grid > li {
+  display: flex;
+  flex: 0 1 calc((100% - 2 * var(--prog-gap)) / 3);
+  min-width: 0;
+}
+
+.programsPage .Prog_card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--prog-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(20, 26, 92, 0.04);
+}
+
+.programsPage .Prog_card_media {
+  flex-shrink: 0; /* keep every image the same height, whatever the text length */
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--background-light);
+}
+
+.programsPage .Prog_card_media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.programsPage .Prog_card_body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+}
+
+.programsPage .Prog_card_title {
+  color: var(--primary-color);
+  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.programsPage .Prog_card_price {
+  align-self: flex-start;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--green-light);
+  color: var(--green-text);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.programsPage .Prog_card_button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: auto;
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  background: var(--primary-color);
+  color: var(--white);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  text-align: center;
+  transition: background-color 0.2s var(--ease-out);
+}
+
+.programsPage .Prog_card_button:hover {
+  background: var(--primary-hover);
+  color: var(--white);
+}
+
+/* ---------- Read more ---------- */
+
+.programsPage .Prog_card_text {
+  margin-bottom: var(--space-sm);
+}
+
+.Clamp_box {
+  --clamp-line-height: 1.7;
+  color: var(--text-muted);
+  font-size: var(--fs-body);
+  line-height: var(--clamp-line-height);
+}
+
+.Clamp_box p {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.Clamp_box p + p {
+  /* One whole line, so a clamp always ends between lines */
+  margin-top: calc(var(--clamp-line-height) * 1em);
+}
+
+.Clamp_box.is-clamped {
+  max-height: calc(var(--clamp-lines, 5) * var(--clamp-line-height) * 1em);
+  overflow: hidden;
+}
+
+.Clamp_box.has-more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.7em), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.7em), transparent);
+}
+
+.Clamp_toggle {
+  margin-top: var(--space-xs);
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary-color);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(42, 50, 143, 0.35);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.Clamp_toggle:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Empty & error states ---------- */
+
+.programsPage .Prog_empty_box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 1.5rem + 4vw, 4rem) var(--gutter);
+  border: 1px dashed rgba(42, 50, 143, 0.3);
+  border-radius: var(--radius-lg);
+  background: var(--background-light);
+  text-align: center;
+}
+
+.programsPage .Prog_empty_box h2 {
+  color: var(--primary-color);
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+  font-weight: 800;
+}
+
+.programsPage .Prog_empty_box p {
+  color: var(--text-muted);
+  font-size: var(--fs-lead);
+}
+
+.programsPage .Prog_empty_box .btn {
+  margin-top: var(--space-sm);
+}
+
+.programsPage .Prog_state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  min-height: 70svh;
+  padding: calc(var(--nav-height) + var(--space-xl)) var(--gutter) var(--space-xl);
+  text-align: center;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1023px) {
+  .programsPage .Prog_grid > li {
+    flex-basis: calc((100% - var(--prog-gap)) / 2);
+  }
+}
+
+@media (max-width: 639px) {
+  .programsPage .Prog_grid > li {
+    flex-basis: 100%;
+  }
+
+  .programsPage .Prog_tabs {
+    width: 100%;
+  }
+
+  .programsPage .Prog_tab {
+    padding: 0.6rem 0.75rem;
+    font-size: var(--fs-small);
+    white-space: normal;
+  }
+}

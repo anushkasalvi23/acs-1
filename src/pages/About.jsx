@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import '../css/About.css';
+import '../css/About.css'
+import '../css/Staff.css';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import client, { urlFor } from '../sanity/sanityClient';

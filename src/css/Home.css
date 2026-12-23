@@ -1,401 +1,571 @@
-@import url("https://fonts.cdnfonts.com/css/caecilia-lt-pro");
-@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap");
-@import url(https://db.onlinewebfonts.com/c/3a47f5f06b5484abfeee9eac90348a9c?family=Gotham-Medium);
+/* =========================================================================
+   Home page. Every rule is scoped under .HomePage (or .Home_state) so it
+   never leaks into other pages. Tokens come from index.css.
+   ========================================================================= */
 
-:root {
-  --primary-color: #2a328f;
-  --text-color: #484646;
-  --background-light: #f1f5f9;
-  --blue-light: #e0f2fe;
-  --blue-text: #38bdf8;
-  --green-light: #dcfce7;
-  --green-text: #16a34a;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
+.HomePage main ul,
+.HomePage main li {
+  list-style: none;
   margin: 0;
+  padding: 0;
+  text-indent: 0;
 }
 
-body {
-  line-height: 1.6;
-  padding: 0 2rem;
-}
-
-.HomePage_banner {
-  min-height: 70vh;
+.HomePage .Home_container {
   width: 100%;
-  background: center/cover no-repeat;
-  position: relative;
-}
-
-.Homepage_desc {
-  padding: 2rem 7rem;
-  text-align: center;
-}
-
-.Homepage_desc img {
-  height: 7rem;
-}
-
-.Homepage_desc p {
-  max-width: max-content;
+  max-width: calc(var(--container) + 2 * var(--gutter));
   margin: 0 auto;
-  font-weight: 900;
-  color: var(--primary-color);
-  text-align: justify;
+  padding: 0 var(--gutter);
 }
 
-.Homepage_memberships {
-  padding: 4rem 2rem;
+/* ---------- Hero ---------- */
+
+.HomePage .Home_hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(32rem, 88svh, 54rem);
+  overflow: hidden;
+  background: var(--primary-deep) url("/bannerbg.png") center / cover no-repeat;
+  color: var(--white);
 }
 
-.Homepage_memberships_heading {
-  text-align: center;
-  margin-bottom: 3rem;
+.HomePage .Home_hero_video {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.Homepage_memberships_heading h1 {
-  color: var(--primary-color);
-  margin-bottom: 1rem;
+.HomePage .Home_hero_scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, rgba(20, 26, 92, 0.86) 0%, rgba(20, 26, 92, 0.45) 45%, rgba(20, 26, 92, 0.1) 75%),
+    linear-gradient(180deg, rgba(20, 26, 92, 0.35) 0%, rgba(20, 26, 92, 0) 22%);
 }
 
-.Homepage_memberships_heading p {
-  font-weight: 600;
+.HomePage .Home_hero_content {
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: calc(var(--nav-height) + var(--space-2xl)) var(--gutter) clamp(3rem, 2rem + 4vw, 5.5rem);
 }
 
-.Homepage_memberships_cards {
+.HomePage .Home_hero h1 {
+  max-width: 15ch;
+  color: var(--white);
+  font-size: var(--fs-display);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.HomePage .Home_hero_actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 2rem;
+  gap: var(--space-sm);
+  margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
 }
 
-.Homepage_memberships_cards_card {
-  flex: 1 1 300px;
-  max-width: 400px;
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-  border-radius: 20px;
-  padding: 1.5rem;
+.HomePage .Home_hero_content :focus-visible {
+  outline-color: var(--white);
+}
+
+/* ---------- Intro ---------- */
+
+.HomePage .Home_intro {
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: var(--space-section) var(--gutter);
+  text-align: center;
+}
+
+.HomePage .Home_intro_logo {
+  display: block;
+  width: min(100%, 40rem);
+  height: auto;
+  margin: 0 auto;
+}
+
+.HomePage .Home_intro_heading {
+  margin-top: var(--space-xl);
+  color: var(--primary-color);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+}
+
+.HomePage .Home_intro p {
+  max-width: 62ch;
+  margin: var(--space-xl) auto 0;
+  color: var(--text-color);
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+/* ---------- Shared section frame ---------- */
+
+.HomePage .Home_section {
+  padding: var(--space-section) 0;
+}
+
+.HomePage .Home_section_head {
+  max-width: 68ch;
+  margin: 0 auto var(--space-2xl);
+  text-align: center;
+}
+
+.HomePage .Home_section_title {
+  color: var(--primary-color);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.HomePage .Home_section_subtitle {
+  margin-top: var(--space-sm);
+  color: var(--primary-color);
+  font-size: var(--fs-lead);
+  font-weight: 500;
+}
+
+.HomePage .Home_section_text {
+  margin-top: var(--space-md);
+  color: var(--text-color);
+  font-size: var(--fs-body);
+  line-height: 1.75;
+}
+
+.HomePage .Home_section_cta {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-2xl);
+}
+
+/* ---------- Our strength ---------- */
+
+.HomePage .Home_strength {
+  background-color: var(--background-light);
+}
+
+.HomePage .Home_strength_photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* the photo ships with a white mat; multiply melts it into the section tint */
+  mix-blend-mode: multiply;
+}
+
+/* ---------- Memberships ---------- */
+
+.HomePage .Home_memberships .Home_section_head {
+  margin-bottom: var(--space-xl);
+}
+
+.HomePage .Home_cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-lg);
+  margin-top: var(--space-2xl);
+}
+
+.HomePage .Home_card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  transition: transform 0.3s ease-in-out;
+  overflow: hidden;
+  background: var(--white);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
 }
 
-.Homepage_memberships_cards_card:hover {
-  transform: scale(1.05);
+.HomePage .Home_card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
 }
 
-.Homepage_card_box1 {
+.HomePage .Home_card_img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  object-fit: cover;
+}
+
+.HomePage .Home_card_body {
   display: flex;
-  gap: 1rem;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+.HomePage .Home_card_title {
+  color: var(--primary-color);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+}
+
+.HomePage .Home_card_prices {
+  display: flex;
   flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
-.Homepage_card_box1_price1,
-.Homepage_card_box1_price2 {
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
+.HomePage .Home_price {
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-.Homepage_card_box1_price1 {
+.HomePage .Home_price--monthly {
   background: var(--blue-light);
   color: var(--blue-text);
 }
 
-.Homepage_card_box1_price2 {
+.HomePage .Home_price--annual {
   background: var(--green-light);
   color: var(--green-text);
 }
 
-.Homepage_card_box2 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.Homepage_card_box2 h3 {
-  color: var(--primary-color);
-}
-
-.Homepage_card_box3 li {
-  color: var(--text-color);
-  margin-bottom: 0.5rem;
-}
-
-.Homepage_memberships_button {
-  text-align: center;
-  margin-top: 3rem;
-}
-
-.Homepage_memberships_button button,
-.Home_join_innerBox button {
-  background-color: var(--primary-color);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  padding: 1rem 2rem;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.Homepage_memberships_button button:hover,
-.Home_join_innerBox button:hover {
-  background-color: #3a43a5;
-}
-
-.Home_Ourstrength {
-  padding: 1rem 0rem;
-  background-color: var(--background-light);
-}
-
-.Home_Ourstrength_heading {
-  padding: 3rem 5rem;
-  text-align: center;
-}
-
-.Home_Ourstrength_heading h1 {
-  color: var(--primary-color);
-  margin-bottom: 1rem;
-}
-
-.Home_Ourstrength_heading h2 {
-  color: var(--primary-color);
-  margin-bottom: 1rem;
-}
-
-.Homepage_desc p {
-  max-width: 60vw;
-  margin: 0 auto;
-  font-weight: 900;
-  color: var(--primary-color);
-  text-align: center;
-}
-
-.Home_Ourstrength_heading {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.Home_Ourstrength_heading p {
-  max-width: 60vw;
-}
-
-.Home_Ourstrength_calendar {
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  min-height: 60vh;
-  width: 100%;
-}
-
-.Homepage_join {
-  height: 65vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  margin-bottom: 10vh;
-}
-
-.Home_join_innerBox {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  border-radius: 50px;
-  padding: 4rem 2rem;
-  height: 100%;
-  width: 60%;
-  background: center/cover no-repeat;
-}
-
-.Home_join_innerBox h1 {
-  color: #fff;
-  margin-bottom: 2rem;
-  max-width: 800px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.Homepage_memberships_cards_card_img {
-  height: 200px;
-  width: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-
-.galleryPage_podcast {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background-color: #e4e4e7;
-  padding: 1rem;
-  margin-bottom: 10vh;
-  cursor: pointer;
-}
-
-.Homepage_desc p,
-.Homepage_memberships_heading h2 {
-  font-weight: 200;
-}
-.Home_Ourstrength_gallery {
+.HomePage .Home_card_features {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
+  gap: var(--space-xs);
+}
+
+.HomePage .Home_card_features li {
+  position: relative;
+  padding-left: 1.25rem;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.HomePage .Home_card_features li::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--primary-color);
+}
+
+.HomePage .Home_card_link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: auto;
+  padding-top: var(--space-xs);
+  color: var(--primary-color);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+/* Whole card is clickable through the link */
+.HomePage .Home_card_link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.HomePage .Home_card_link:focus-visible {
+  outline: none;
+}
+
+.HomePage .Home_card_link:focus-visible::after {
+  outline: 3px solid var(--primary-color);
+  outline-offset: -3px;
+  border-radius: var(--radius-md);
+}
+
+/* ---------- Join ---------- */
+
+.HomePage .Home_join {
+  padding-bottom: var(--space-section);
+}
+
+.HomePage .Home_join_box {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xl);
+  min-height: clamp(18rem, 14rem + 14vw, 28rem);
+  padding: var(--space-2xl) var(--gutter);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--primary-deep) center / cover no-repeat;
+  text-align: center;
+}
+
+.HomePage .Home_join_box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(20, 26, 92, 0.55);
+}
+
+.HomePage .Home_join_box h2 {
+  max-width: 30ch;
+  color: var(--white);
+  font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.HomePage .Home_join_box :focus-visible {
+  outline-color: var(--white);
+}
+
+/* ---------- Podcasts ---------- */
+
+.HomePage .Home_podcasts {
+  background-color: var(--surface-muted);
+}
+
+.HomePage .Home_podcast_featured {
+  display: grid;
+  grid-template-columns: minmax(14rem, 2fr) 3fr;
+  overflow: hidden;
+  background: var(--white);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  scroll-margin-top: calc(var(--nav-height) + var(--space-md));
+}
+
+.HomePage .Home_podcast_featured_media {
+  background: var(--primary-color);
+}
+
+.HomePage .Home_podcast_featured_media img {
+  display: block;
   width: 100%;
-  padding: 2rem;
-  height: max-content;
-}
-
-.Home_Ourstrength_gallery div {
-  display: contents;
-}
-
-.Home_Ourstrength_gallery img {
-  width: 95%;
-  height: 95%;
-
+  height: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  border-radius: 8px;
-  box-shadow: var(--shadow);
-  transition: transform 0.3s ease;
 }
-.comunity-photo{
+
+.HomePage .Home_podcast_featured_body {
   display: flex;
+  flex-direction: column;
   justify-content: center;
-}
-.comunity-photo img{
-  border-radius: 8px;
-  box-shadow: var(--shadow);
-  transition: transform 0.3s ease;
+  gap: var(--space-sm);
+  padding: clamp(1.5rem, 1rem + 2vw, 3rem);
 }
 
-@media (max-width: 768px) {
-  .Homepage_desc {
-    padding: 2rem 1rem;
-    text-align: center;
-  }
+.HomePage .Home_podcast_label {
+  color: var(--primary-color);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
 
-  .hamburger-menu {
-    display: block;
-  }
+.HomePage .Home_podcast_title {
+  color: var(--primary-color);
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
 
-  .Homepage_memberships_cards {
-    flex-direction: column;
-    align-items: center;
-  }
+.HomePage .Home_podcast_desc {
+  max-width: 62ch;
+  color: var(--text-muted);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}
 
-  .Homepage_memberships_cards_card {
-    width: 100%;
-    max-width: none;
-  }
-  .Homepage_desc p {
-    max-width: 90vw;
-    margin: 0 auto;
-    font-weight: 900;
-    color: var(--primary-color);
-    text-align: justify;
-  }
-  .Home_join_innerBox {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    border-radius: 50px;
+.HomePage .Home_podcast_audio {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-sm);
+}
 
-    height: 100%;
-    width: 90%;
-    background: center / cover no-repeat;
-  }
+.HomePage .Home_podcast_more {
+  margin-top: var(--space-3xl);
+}
 
-  .Home_join_innerBox {
-    padding: 2rem 1rem;
-  }
-  .Homepage_memberships_button button,
-  .Home_join_innerBox button {
-    background-color: var(--primary-color);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    padding: 0.5rem 1rem;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-    font-size: clamp(0.6rem, 0.8rem, 1rem);
-  }
-  .Homepage_join {
-    height: 70vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    margin-bottom: 5vh;
-    text-align: justify;
-  }
-  .Home_Ourstrength {
-    padding: 0;
-  }
-  .Home_Ourstrength_heading {
-    background-color: var(--background-light);
-    padding: 2rem;
-    text-align: center;
-  }
-  .Home_Ourstrength_heading h2 {
-    color: var(--primary-color);
-    margin-bottom: 0.5rem;
-  }
-  .Home_Ourstrength_calendar {
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    min-height: 25vh;
-    width: 100%;
-  }
-  .galleryPage_podcast {
-    width: 100%;
-    padding: 4rem 2rem;
-    background-color: #e4e4e7;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 10vh;
-  }
-  .HomePage_banner {
-    min-height: 40vh;
-    width: 100%;
-    background: center/cover no-repeat;
-    position: relative;
-  }
-  .Homepage_desc p,
-  .Homepage_memberships_heading h2 {
-    font-weight: 200;
-  }
+.HomePage .Home_podcast_more_title {
+  margin-bottom: var(--space-lg);
+  color: var(--primary-color);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  text-align: center;
+}
 
-  .Homepage_desc img {
-    height: 3rem;
-  }
-  .Home_Ourstrength_gallery {
-    display: grid;
-    grid-template-columns: repeat(1, 1fr);
-    gap: 1rem;
-    width: 100%;
-    padding: 2rem;
-  }
-  .comunity-photo img{
+.HomePage .Home_podcast_list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-lg);
+}
+
+.HomePage .Home_podcast_list li {
+  display: flex;
+}
+
+.HomePage .Home_podcast_item {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+}
+
+.HomePage .Home_podcast_item:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.HomePage .Home_podcast_item_media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: var(--primary-color);
+}
+
+.HomePage .Home_podcast_item_media img {
+  display: block;
   width: 100%;
   height: 100%;
-  border-radius: 8px;
-  box-shadow: var(--shadow);
-  transition: transform 0.3s ease;
+  object-fit: cover;
 }
+
+.HomePage .Home_podcast_item_play {
+  position: absolute;
+  right: var(--space-sm);
+  bottom: var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--primary-color);
+  box-shadow: 0 2px 8px rgba(20, 26, 92, 0.25);
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+
+.HomePage .Home_podcast_item:hover .Home_podcast_item_play {
+  background: var(--primary-color);
+  color: var(--white);
+}
+
+.HomePage .Home_podcast_item_body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+}
+
+.HomePage .Home_podcast_item_title {
+  color: var(--primary-color);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.HomePage .Home_podcast_item_desc {
+  display: -webkit-box;
+  margin-top: var(--space-2xs);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+}
+
+/* ---------- Error state ---------- */
+
+.Home_state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  min-height: 100svh;
+  padding: var(--gutter);
+  text-align: center;
+}
+
+.Home_state img {
+  width: min(80%, 24rem);
+  height: auto;
+}
+
+.Home_state p {
+  max-width: 40ch;
+  color: var(--text-color);
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 900px) {
+  .HomePage .Home_podcast_featured {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 767px) {
+  .HomePage .Home_hero {
+    min-height: clamp(30rem, 82svh, 44rem);
+  }
+
+  .HomePage .Home_hero_actions .btn {
+    flex: 1 1 12rem;
+  }
+
+  .HomePage .Home_section_head {
+    margin-bottom: var(--space-xl);
+  }
+
+  .HomePage .Home_podcast_featured {
+    grid-template-columns: 1fr;
+  }
+
+  .HomePage .Home_podcast_featured_media img {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .HomePage .Home_card,
+  .HomePage .Home_podcast_item {
+    transition: box-shadow 0.2s linear;
+  }
+
+  .HomePage .Home_card:hover,
+  .HomePage .Home_podcast_item:hover {
+    transform: none;
+  }
 }

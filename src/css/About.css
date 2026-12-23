@@ -1,28 +1,16 @@
-@import url("https://fonts.cdnfonts.com/css/caecilia-lt-pro");
-@import url("https://fonts.cdnfonts.com/css/gotham-9");
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
-
-:root {
-  --primary-color: #2a328f;
-  --text-color: #484646;
-  --white: #fff;
-  --shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-  --max-width: 1200px;
+/* List styling About relied on when Membership.css applied it site-wide.
+   :where() keeps the original (element-level) specificity. */
+:where(.aboutPage main) ul {
+  list-style-position: inside;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+:where(.aboutPage main) li {
+  text-indent: -1.2em;
+  padding-left: 1.8em;
 }
 
-body {
-  font-family: "Inter", sans-serif;
-  line-height: 1.6;
-  color: var(--text-color);
-  overflow-x: hidden;
+:where(.aboutPage main) li::marker {
+  font-size: 1em;
 }
 
 .aboutPage {

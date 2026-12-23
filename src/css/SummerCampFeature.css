@@ -1,0 +1,207 @@
+/* Summer camp: flyer pinned to a squash court's front wall. */
+
+.Camp {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--space-section) 0 calc(var(--space-section) + 14px);
+  background: var(--background-light);
+}
+
+/* Court markings: faint wall texture, red service line, navy tin strip */
+.Camp_wall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent calc(62% - 2px), var(--court-red) calc(62% - 2px), var(--court-red) calc(62% + 2px), transparent calc(62% + 2px))
+      right top / 64% 100% no-repeat,
+    linear-gradient(to bottom, transparent calc(100% - 14px), var(--primary-deep) calc(100% - 14px)),
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.9), transparent 55%),
+    repeating-linear-gradient(90deg, rgba(42, 50, 143, 0.025) 0 1px, transparent 1px 120px);
+}
+
+.Camp_inner {
+  display: grid;
+  /* Flyer takes about two-thirds of a wider-than-usual row */
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.1fr);
+  align-items: center;
+  gap: clamp(2rem, 1rem + 3vw, 4rem);
+  width: 100%;
+  max-width: calc(1400px + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* ---------- Copy ---------- */
+
+.Camp_copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.Camp_copy h2 {
+  color: var(--primary-color);
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  max-width: 12ch;
+}
+
+.Camp_features {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.Camp_features li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0;
+  text-indent: 0;
+  color: var(--primary-deep);
+  font-size: var(--fs-body);
+}
+
+.Camp_features img {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.Camp_actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.Camp_flyerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  color: var(--primary-color);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(42, 50, 143, 0.35);
+  text-underline-offset: 4px;
+}
+
+.Camp_flyerLink:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Poster ---------- */
+
+.Camp_poster {
+  position: relative;
+  margin: 0;
+  padding: clamp(0.5rem, 0.3rem + 0.6vw, 0.875rem);
+  background: var(--white);
+  border-radius: 6px;
+  box-shadow:
+    0 2px 4px rgba(20, 26, 92, 0.08),
+    0 24px 48px -12px rgba(20, 26, 92, 0.28);
+  transform: rotate(-2deg);
+  transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+}
+
+.Camp_poster:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow:
+    0 4px 8px rgba(20, 26, 92, 0.1),
+    0 32px 56px -12px rgba(20, 26, 92, 0.32);
+}
+
+.Camp_poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+.Camp_tape {
+  position: absolute;
+  top: -12px;
+  width: 88px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(20, 26, 92, 0.06);
+  box-shadow: 0 1px 3px rgba(20, 26, 92, 0.12);
+  backdrop-filter: blur(2px);
+}
+
+.Camp_tape--left {
+  left: 8%;
+  transform: rotate(-6deg);
+}
+
+.Camp_tape--right {
+  right: 8%;
+  transform: rotate(5deg);
+}
+
+.Camp_stamp {
+  position: absolute;
+  right: clamp(-1.25rem, -2vw, -0.5rem);
+  bottom: clamp(-1.25rem, -2vw, -0.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(5.5rem, 4.5rem + 3vw, 7.5rem);
+  aspect-ratio: 1;
+  padding: var(--space-sm);
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  background: var(--court-red);
+  color: var(--white);
+  box-shadow: 0 8px 20px rgba(198, 40, 40, 0.35);
+  font-size: clamp(0.6875rem, 0.6rem + 0.3vw, 0.875rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(12deg);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .Camp_inner {
+    grid-template-columns: 1fr;
+  }
+
+  .Camp_copy h2 {
+    max-width: none;
+  }
+
+  .Camp_wall {
+    background:
+      linear-gradient(to bottom, transparent calc(100% - 14px), var(--primary-deep) calc(100% - 14px)),
+      radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.9), transparent 55%);
+  }
+
+  .Camp_poster {
+    transform: rotate(-1.25deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Camp_poster,
+  .Camp_poster:hover {
+    transition: none;
+    transform: none;
+  }
+}

@@ -1,33 +1,4 @@
-@import url("https://fonts.cdnfonts.com/css/caecilia-lt-pro");
-@import url("https://fonts.cdnfonts.com/css/gotham-9");
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&display=swap");
-
-:root {
-  --primary-color: #2a328f;
-}
-
-*,
-*:before,
-*:after {
-  box-sizing: inherit;
-}
-
-body {
-  line-height: 1.6;
-  color: #333;
-  margin: 0;
-  padding: 0;
-  -webkit-font-smoothing: antialiased;
-}
-
-.StaffPage_banner {
-  min-height: 70vh;
-  width: 100%;
-  background: center/cover no-repeat;
-  position: relative;
-  margin-bottom: 5rem;
-}
-
+/* "Our Staff" heading on the About page */
 .StaffPage_banner_heading {
   position: absolute;
   bottom: 1.5rem;
@@ -185,17 +156,7 @@ body {
   text-align: center;
 }
 
-@media screen and (max-width: 1024px) {
-}
-
 @media screen and (max-width: 768px) {
-  .StaffPage_banner {
-    min-height: 40vh;
-    width: 100%;
-    background: center/cover no-repeat;
-    position: relative;
-    margin-bottom: 5rem;
-  }
   .staffPage_box {
     flex-direction: column;
   }
@@ -275,23 +236,4 @@ body {
     align-items: center;
     width: 100%;
   }
-}
-
-@media screen and (max-width: 480px) {
-}
-.program_btn {
-    padding: 0.75rem 1.5rem;
-    margin: 0 1rem;
-    border: none;
-    font-weight: bold;
-    font-size: 1rem;
-    cursor: pointer;
-    background-color: #f0f0f0;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-}
-
-.program_btn.active {
-    background-color: var(--primary-color);
-    color: white;
 }
