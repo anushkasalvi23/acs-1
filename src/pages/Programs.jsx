@@ -1,218 +1,245 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import '../css/Staff.css';
-import '../css/Membership.css';
-import ellipse from '../assets/Staff/Ellipse.png';
-import client, { urlFor } from '../sanity/sanityClient';
 import Loading from '../components/Loading';
-import { Link } from 'react-router-dom';
-import icon from '../assets/Home/Icon.png';
+import ClampText from '../components/ClampText';
+import SummerCampFeature from '../components/SummerCampFeature';
+import client from '../sanity/sanityClient';
 import useBannerTitleContrast from '../hooks/useBannerTitleContrast';
+import { cleanText, imageUrl, toParagraphs } from '../utils/content';
+import '../css/Programs.css';
 
-const Staff = () => {
-    const [pageData, setPageData] = useState(null);
-    const [staffBanner, setStaffBanner] = useState(null);
-    const [selectedTab, setSelectedTab] = useState(null); // null = use the default below
-    const bannerImage = staffBanner || pageData?.banner?.backgroundImage;
-    const bannerRef = useRef(null);
-    const bannerTitleRef = useRef(null);
-    const isBannerLight = useBannerTitleContrast(bannerRef, bannerTitleRef, bannerImage ? urlFor(bannerImage).url() : null);
+const QUERY = `{
+  "page": *[_type == "membershipsPage"][0]{
+    programsBanner,
+    showAdultProgramming, adultProgramming,
+    showJuniorProgramming, juniorProgramming,
+    showSummerCamp, summerCamp,
+    callToAction
+  },
+  "staffBanner": *[_type == "staffPage"][0].banner.backgroundImage
+}`;
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const result = await client.fetch('*[_type == "membershipsPage"][0]');
-                setPageData(result);
-            } catch (error) {
-                console.error('Error fetching data from Sanity:', error);
-            }
-        };
+const SCHEDULE_URL = 'https://atlantacommunitysquash.playbypoint.com/programs?facility_id=781';
 
-        fetchData();
+const TABS = [
+    { key: 'adult', label: 'Adult Programming', show: 'showAdultProgramming', data: 'adultProgramming' },
+    { key: 'junior', label: 'Junior Programming', show: 'showJuniorProgramming', data: 'juniorProgramming' },
+];
 
-        const subscription = client.listen(`*[_type == "membershipsPage"]`).subscribe((update) => {
-            if (update.result) {
-                setPageData(update.result);
-            }
-        });
-
-        return () => subscription.unsubscribe();
-    }, []);
-
-    // Programs banner is managed in Sanity under the Staff page
-    useEffect(() => {
-        const fetchBanner = async () => {
-            try {
-                const result = await client.fetch('*[_type == "staffPage"][0].banner.backgroundImage');
-                setStaffBanner(result);
-            } catch (error) {
-                console.error('Error fetching data from Sanity:', error);
-            }
-        };
-
-        fetchBanner();
-
-        const subscription = client.listen(`*[_type == "staffPage"]`).subscribe((update) => {
-            if (update.result) {
-                setStaffBanner(update.result.banner?.backgroundImage);
-            }
-        });
-
-        return () => subscription.unsubscribe();
-    }, []);
-
-    if (!pageData) return <Loading />;
-
-    // Default to Junior; fall back to Adult if Junior is switched off in Sanity.
-    // A tab the visitor clicked wins, as long as that section is still enabled.
-    const defaultTab = pageData.showJuniorProgramming ? 'junior' : 'adult';
-    const clickedTabEnabled =
-        (selectedTab === 'adult' && pageData.showAdultProgramming) ||
-        (selectedTab === 'junior' && pageData.showJuniorProgramming);
-    const activeTab = clickedTabEnabled ? selectedTab : defaultTab;
+const ProgramCard = ({ program }) => {
+    const title = cleanText(program.title);
+    const img = imageUrl(program.image, 900);
+    const paragraphs = toParagraphs(program.details?.length ? program.details : program.description);
+    const price = cleanText(program.price);
+    const buttonText = cleanText(program.buttonText) || 'Register';
 
     return (
-        <div className='staffPage'>
-            <div
-                className="StaffPage_banner"
+        <article className="Prog_card">
+            <div className="Prog_card_media">
+                {img && <img src={img} alt="" loading="lazy" decoding="async" />}
+            </div>
+            <div className="Prog_card_body">
+                <h3 className="Prog_card_title">{title}</h3>
+                {price && <p className="Prog_card_price">{price}</p>}
+                <ClampText paragraphs={paragraphs} lines={5} className="Prog_card_text" />
+                {program.link && (
+                    <a className="Prog_card_button" href={program.link} target="_blank" rel="noopener noreferrer">
+                        {buttonText}
+                        <span className="visually-hidden"> for {title}</span>
+                    </a>
+                )}
+            </div>
+        </article>
+    );
+};
+
+const Programs = () => {
+    const [data, setData] = useState(null);
+    const [error, setError] = useState(false);
+    const [selectedTab, setSelectedTab] = useState(() => {
+        const hash = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '';
+        return TABS.some((t) => t.key === hash) ? hash : null;
+    });
+    const tabRefs = useRef({});
+    const bannerRef = useRef(null);
+    const bannerTitleRef = useRef(null);
+
+    const page = data?.page;
+    const bannerSource = page?.programsBanner?.backgroundImage?.asset
+        ? page.programsBanner.backgroundImage
+        : data?.staffBanner;
+    const bannerUrl = imageUrl(bannerSource, 1920);
+    const isBannerLight = useBannerTitleContrast(bannerRef, bannerTitleRef, bannerUrl);
+
+    const load = useCallback(async () => {
+        try {
+            const result = await client.fetch(QUERY);
+            if (!result?.page) throw new Error('Programs content not found');
+            setData(result);
+            setError(false);
+        } catch (err) {
+            console.error('Could not load the programs page:', err);
+            setError(true);
+        }
+    }, []);
+
+    useEffect(() => {
+        load();
+        const subscription = client.listen(`*[_type in ["membershipsPage", "staffPage"]]`).subscribe({
+            next: (event) => {
+                if (event.type === 'mutation') load();
+            },
+            error: (err) => console.error('Programs live updates stopped:', err),
+        });
+        return () => subscription.unsubscribe();
+    }, [load]);
+
+    if (error && !data) {
+        return (
+            <div className="programsPage">
+                <Navbar />
+                <div className="Prog_state" role="alert">
+                    <p>We couldn’t load the programs. Check your connection and try again.</p>
+                    <button type="button" className="btn btn--primary" onClick={load}>
+                        Try again
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    if (!data) return <Loading />;
+
+    const enabledTabs = TABS.filter((t) => page[t.show] && page[t.data]?.programs?.length > 0);
+    // Default to Junior, then Adult; a tab the visitor picked wins while it stays enabled
+    const activeTab =
+        enabledTabs.find((t) => t.key === selectedTab) ||
+        enabledTabs.find((t) => t.key === 'junior') ||
+        enabledTabs[0];
+    const showCamp = page.showSummerCamp && page.summerCamp?.image?.asset;
+    const isEmpty = !activeTab && !showCamp;
+    const scheduleUrl = page.callToAction?.buttonLink || SCHEDULE_URL;
+
+    const selectTab = (key, focus = false) => {
+        setSelectedTab(key);
+        window.history.replaceState(null, '', `#${key}`);
+        if (focus) tabRefs.current[key]?.focus();
+    };
+
+    const onTabKeyDown = (event) => {
+        const index = enabledTabs.findIndex((t) => t.key === activeTab.key);
+        let next = null;
+        if (event.key === 'ArrowRight') next = enabledTabs[(index + 1) % enabledTabs.length];
+        if (event.key === 'ArrowLeft') next = enabledTabs[(index - 1 + enabledTabs.length) % enabledTabs.length];
+        if (event.key === 'Home') next = enabledTabs[0];
+        if (event.key === 'End') next = enabledTabs[enabledTabs.length - 1];
+        if (next) {
+            event.preventDefault();
+            selectTab(next.key, true);
+        }
+    };
+
+    const section = activeTab ? page[activeTab.data] : null;
+    const sectionHeading = section ? cleanText(section.heading) || activeTab.label : '';
+    const showTabs = enabledTabs.length > 1;
+
+    return (
+        <div className="programsPage">
+            <header
+                className="Prog_banner"
                 ref={bannerRef}
-                style={{
-                    backgroundImage: bannerImage ? `url(${urlFor(bannerImage).url()})` : 'none',
-                    backgroundPosition: 'center 25%'
-                }}
+                style={bannerUrl ? { backgroundImage: `url(${bannerUrl})` } : undefined}
             >
                 <Navbar />
-                <div ref={bannerTitleRef} className={`StaffPage_banner_heading ${isBannerLight ? 'banner-title--on-light' : ''}`}>
-                    <h1>OUR TEAM</h1>
+                <div
+                    ref={bannerTitleRef}
+                    className={`Prog_banner_heading ${isBannerLight ? 'banner-title--on-light' : ''}`}
+                >
+                    <h1>{cleanText(page.programsBanner?.heading) || 'Programs'}</h1>
                 </div>
-            </div>
+            </header>
 
-            {/* Toggle Buttons */}
-            <div className="program_toggle_buttons" style={{ textAlign: 'center', margin: '2rem 0' }}>
-                {pageData.showAdultProgramming && (
-                    <button
-                        onClick={() => setSelectedTab('adult')}
-                        className={`program_btn ${activeTab === 'adult' ? 'active' : ''}`}
-                    >
-                        Adult Programming
-                    </button>
-                )}
-                {pageData.showJuniorProgramming && (
-                    <button
-                        onClick={() => setSelectedTab('junior')}
-                        className={`program_btn ${activeTab === 'junior' ? 'active' : ''}`}
-                    >
-                        Junior Programming
-                    </button>
-                )}
-            </div>
-
-            {/* Adult Programming Section */}
-            {activeTab === 'adult' && pageData.showAdultProgramming && (
-                <div className="membershipPage_ap">
-                    <div className="membershipPage_ap_heading">
-                        <h1>{pageData.adultProgramming.heading}</h1>
-                    </div>
-                    <div className="membershipPage_ap_cards">
-                        {pageData?.adultProgramming.programs.map((program, index) => (
-                            <div key={index} className="membershipPage_ap_cards_card">
-                                <div className="membershipPage_ap_cards_img program-card-img">
-                                    <img src={urlFor(program.image).url()} alt={program.title} />
-                                </div>
-                                <div className="membershipPage_ap_cards_title">
-                                    <h3>{program.title}</h3>
-                                </div>
-                                {program.price && (
-                                    <div className="membershipPage_ap_cards_prices">
-                                        <div className="membershipPage_ap_cards_prices_priceBox">
-                                            {program.price}
-                                        </div>
-                                    </div>
-                                )}
-                                <div className="membershipPage_ap_cards_list">
-                                    {program?.details?.map((detail, i) => (
-                                        <li key={i}>{detail}</li>
-                                    ))}
-                                </div>
-                                <div className="membershipPage_ap_cards_button">
-                                    <Link to={program.link}>
-                                        <p>Register
-                                        <img style={{ marginLeft: '0.5rem' }} src={icon} alt="" />
-                                        </p>
-                                    </Link>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {/* Junior Programming Section */}
-            {activeTab === 'junior' && pageData.showJuniorProgramming && (
-                <>
-                <div className="membershipPage_jp">
-                    <div className="membershipPage_jp_heading">
-                        <h1>{pageData.juniorProgramming.heading}</h1>
-                    </div>
-                    <div className="membershipPage_jp_cards">
-                        {pageData.juniorProgramming.programs.map((program, index) => (
-                            <div key={index} className="membershipPage_jp_cards_card">
-                                <div className="membershipPage_jp_cards_img">
-                                    <img src={urlFor(program.image).url()} alt={program.title} />
-                                </div>
-                                <div className="membershipPage_jp_cards_title">
-                                    <h3>{program.title}</h3>
-                                </div>
-                                <div className="membershipPage_jp_cards_list">
-                                    <li>{program.description}</li>
-                                </div>
-                                <div className="membershipPage_jp_cards_button">
-                                    <Link to={program.link}>
-                                        <p>{program.buttonText}</p>
-                                        <img src={icon} alt="" />
-                                    </Link>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Summer Camp flyer - managed in Sanity under Membership > Summer Camp */}
-                {pageData.showSummerCamp && pageData.summerCamp?.image && (
-                    <div className="membershipPage_Sc">
-                        {pageData.summerCamp.heading && (
-                            <div className="membershipPage_Sc_heading">
-                                <h1>{pageData.summerCamp.heading}</h1>
-                            </div>
-                        )}
-                        <div className="membershipPage_Sc_content">
-                            <div className="membershipPage_Sc_content_img">
-                                <img src={urlFor(pageData.summerCamp.image).url()} alt={pageData.summerCamp.heading || 'Summer Camp'} />
-                            </div>
-                            <div className="membershipPage_Sc_content_list">
-                                {pageData.summerCamp.features?.map((feature, index) => (
-                                    <div key={index} className="membershipPage_Sc_content_list_item">
-                                        {feature.icon && <img src={urlFor(feature.icon).url()} alt="" />}
-                                        <p>{feature.description}</p>
-                                    </div>
-                                ))}
-                                {pageData.summerCamp.SubHeading && <h2>{pageData.summerCamp.SubHeading}</h2>}
-                                {pageData.summerCamp.registerButtonLink && (
-                                    <a href={pageData.summerCamp.registerButtonLink} target="_blank" rel="noreferrer">
-                                        <button>{pageData.summerCamp.registerButtonText || 'Register Now'}</button>
-                                    </a>
-                                )}
+            <main>
+                {isEmpty && (
+                    <section className="Prog_section Prog_empty" aria-labelledby="prog-empty-heading">
+                        <div className="Prog_container">
+                            <div className="Prog_empty_box">
+                                <h2 id="prog-empty-heading">New programs are coming soon.</h2>
+                                <p>See the full schedule on PlayByPoint.</p>
+                                <a
+                                    className="btn btn--primary btn--lg"
+                                    href={scheduleUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    View the schedule
+                                </a>
                             </div>
                         </div>
-                    </div>
+                    </section>
                 )}
-                </>
-            )}
+
+                {activeTab && (
+                    <section className="Prog_section Prog_programs" aria-labelledby={`prog-${activeTab.key}-heading`}>
+                        <div className="Prog_container">
+                            {showTabs && (
+                                <div className="Prog_tabs" role="tablist" aria-label="Program type">
+                                    {enabledTabs.map((tab) => {
+                                        const selected = tab.key === activeTab.key;
+                                        return (
+                                            <button
+                                                key={tab.key}
+                                                ref={(el) => {
+                                                    tabRefs.current[tab.key] = el;
+                                                }}
+                                                type="button"
+                                                role="tab"
+                                                id={`prog-tab-${tab.key}`}
+                                                aria-selected={selected}
+                                                aria-controls={`prog-panel-${tab.key}`}
+                                                tabIndex={selected ? 0 : -1}
+                                                className={`Prog_tab${selected ? ' is-selected' : ''}`}
+                                                onClick={() => selectTab(tab.key)}
+                                                onKeyDown={onTabKeyDown}
+                                            >
+                                                {tab.label}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+
+                            <div
+                                id={`prog-panel-${activeTab.key}`}
+                                role={showTabs ? 'tabpanel' : undefined}
+                                aria-labelledby={showTabs ? `prog-tab-${activeTab.key}` : undefined}
+                                className="Prog_panel"
+                            >
+                                <h2
+                                    id={`prog-${activeTab.key}-heading`}
+                                    className={showTabs ? 'visually-hidden' : 'Prog_section_title'}
+                                >
+                                    {sectionHeading}
+                                </h2>
+                                <ul className="Prog_grid">
+                                    {section.programs.map((program, i) => (
+                                        <li key={program._key || i}>
+                                            <ProgramCard program={program} />
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+                )}
+
+                {showCamp && <SummerCampFeature camp={page.summerCamp} />}
+            </main>
 
             <Footer />
         </div>
     );
 };
 
-export default Staff;
+export default Programs;

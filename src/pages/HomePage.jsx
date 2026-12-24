@@ -1,64 +1,101 @@
-import React, { useState, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Play } from 'lucide-react';
 import '../css/Home.css';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import client, { urlFor } from '../sanity/sanityClient';
-import icon from '../assets/Home/Icon.png';
 import Loading from '../components/Loading';
-import { useNavigate } from 'react-router-dom';
-import { Link } from 'react-router-dom';
-import ReactAudioPlayer from 'react-audio-player';
-import logo from '../assets/Home/acsLogo.png'
+import client, { urlFor } from '../sanity/sanityClient';
+import logo from '../assets/Home/acsLogo.png';
+
+const HOMEPAGE_QUERY = `*[_type == "homepage"][0]`;
+const BOOK_NOW_URL = 'https://atlantacommunitysquash.playbypoint.com/book/atlantacommunitysquash';
+
+// Sanity file refs look like "file-<40 hex id>-<ext>"
+const fileUrl = (ref) => {
+    const match = ref?.match(/^file-([a-f0-9]{40})-([a-z0-9]+)$/i);
+    return match ? `https://cdn.sanity.io/files/jb3wm2g5/production/${match[1]}.${match[2]}` : null;
+};
+
+const imageUrl = (source, width) => {
+    if (!source?.asset) return null;
+    return urlFor(source).width(width).auto('format').url();
+};
+
+const formatPrice = (value) =>
+    typeof value === 'number' ? `$${value.toLocaleString('en-US')}` : `$${value}`;
+
+const isExternal = (href) => /^https?:\/\//i.test(href || '');
+
+// Router Link for internal paths, plain anchor for external URLs
+const SmartLink = ({ href, children, ...rest }) => {
+    if (!href) return null;
+    if (isExternal(href)) {
+        return (
+            <a href={href} {...rest}>
+                {children}
+            </a>
+        );
+    }
+    return (
+        <Link to={href} {...rest}>
+            {children}
+        </Link>
+    );
+};
+
+const prefersReducedMotion = () =>
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const HomePage = () => {
     const [data, setData] = useState(null);
-    const [podcastData, setPodcastData] = useState(null);
-    const [selectedPodcast, setSelectedPodcast] = useState(null);
-    const [podcastSectionVisibility, setPodcastSectionVisibility] = useState(true);
-    const [posts, setPosts] = useState([]);
-    const Navigate = useNavigate();
+    const [error, setError] = useState(false);
+    const [selectedIndex, setSelectedIndex] = useState(0);
+    const videoRef = useRef(null);
+    const featuredRef = useRef(null);
 
-    const config = {
-        connectedAccountId: "6578f29f9370eb5a05f52456",
-        collectionId: "6578f29f9370eb5a05f52456",
-        pageSize: 20,
-        thumbnailsPerRow: 4,
-        padding: 20,
-        aspectRatio: 'four-three',
-        showMeta: true,
-        metaPosition: 'bottom'
-    };
+    const load = useCallback(async () => {
+        try {
+            const homepageData = await client.fetch(HOMEPAGE_QUERY);
+            if (!homepageData) throw new Error('Homepage document not found');
+            setData(homepageData);
+            setError(false);
+        } catch (err) {
+            console.error('Could not load homepage:', err);
+            setError(true);
+        }
+    }, []);
 
     useEffect(() => {
-        const fetchData = async () => {
-
-            const homepageData = await client.fetch(`*[_type == "homepage"][0]`);
-            setPodcastData(homepageData.podcast);
-            setSelectedPodcast(homepageData.podcast[0]);
-            setPodcastSectionVisibility(homepageData.podcastSectionVisibility);
-            setData(homepageData);
-
-            console.log(homepageData)
-        };
-
-        fetchData();
-        const subscription = client.listen(`*[_type == "homepage"]`).subscribe(async (update) => {
-            if (update.result) {
-                const homepageData = await client.fetch(`*[_type == "homepage"][0]`);
-                setPodcastData(homepageData.podcast);
-                setSelectedPodcast(homepageData.podcast[0]);
-                setPodcastSectionVisibility(homepageData.podcastSectionVisibility);
-                setData(update.result);
-
-            }
-        }
-
-
-
-        );
-
+        load();
+        const subscription = client.listen(HOMEPAGE_QUERY).subscribe({
+            next: (event) => {
+                if (event.type === 'mutation') load();
+            },
+            error: (err) => console.error('Homepage live updates stopped:', err),
+        });
         return () => subscription.unsubscribe();
-    }, []);
+    }, [load]);
+
+    // Respect reduced-motion: keep the poster frame instead of autoplaying the video
+    useEffect(() => {
+        const video = videoRef.current;
+        if (video && prefersReducedMotion()) {
+            video.pause();
+        }
+    }, [data]);
+
+    if (error && !data) {
+        return (
+            <div className="Home_state" role="alert">
+                <img src={logo} alt="Atlanta Community Squash" width="3300" height="500" />
+                <p>We couldn’t load this page. Check your connection and try again.</p>
+                <button type="button" className="btn btn--primary" onClick={load}>
+                    Try again
+                </button>
+            </div>
+        );
+    }
 
     if (!data) {
         return <Loading />;
@@ -76,189 +113,287 @@ const HomePage = () => {
         showMembershipsDescription,
         membershipsDescription,
         showMembershipCards,
-        ourStrengthGallery,
         membershipCards,
         showOurStrengthSection,
         ourStrengthHeading,
         ourStrengthSubheading,
         ourStrengthDescription,
-        ourStrengthImage,
         showJoinSection,
         joinHeading,
         joinButtonText,
         joinBackgroundImage,
-        joinSectionLink
+        joinSectionLink,
+        podcast,
+        podcastSectionVisibility,
     } = data;
-    const makeUrl = (filename) => {
-        const regex = /^file-([a-f0-9]{40})-([a-z0-9]+)$/i;
-        const match = filename.match(regex);
-        if (match) {
-            const id = match[1];
-            const extension = match[2];
-            return `https://cdn.sanity.io/files/jb3wm2g5/production/${id}.${extension}`;
-        } else {
-            return null;
-        }
-    }
 
+    const videoSrc = fileUrl(homepageBanner?.asset?._ref);
+    const podcasts = Array.isArray(podcast) ? podcast : [];
+    const activeIndex = selectedIndex < podcasts.length ? selectedIndex : 0;
+    const selectedPodcast = podcasts[activeIndex];
+    const otherEpisodes = podcasts
+        .map((episode, index) => ({ episode, index }))
+        .filter(({ index }) => index !== activeIndex);
+    const joinBg = imageUrl(joinBackgroundImage, 1600);
 
-    const handlePodcastClick = (podcast) => {
-        setSelectedPodcast(podcast);
+    const selectEpisode = (index) => {
+        setSelectedIndex(index);
+        featuredRef.current?.scrollIntoView({
+            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+            block: 'start',
+        });
     };
-
 
     return (
         <div className="HomePage">
-            <div className="HomePage_banner" style={{
-                backgroundUrl: homepageBanner ? `${makeUrl(homepageBanner.asset._ref)}` : 'none'
-            }}>
-                <video
-                    autoPlay
-                    loop
-                    playsInline
-                    muted
-                    className="background-video"
-                    style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        zIndex: -1,
-                    }}
-                >
-                    <source src={makeUrl(homepageBanner.asset._ref)} type="video/mp4" />
-                    Your browser does not support this video.
-                </video>
-                <Navbar />
-            </div>
-
-            <div className="Homepage_desc">
-                <img src={logo}></img>
-                {showDescText && <p>{homepageDescText}</p>}
-
-            </div>
-
-            {showOurStrengthSection && (
-                <>
-                    <div className="Home_Ourstrength">
-                        <div className="Home_Ourstrength_heading">
-                            <h1>{ourStrengthHeading}</h1>
-                            <h2>{ourStrengthSubheading}</h2>
-                            <p>{ourStrengthDescription}</p>
-                        </div>
-                        <div className="comunity-photo">
-                            <img src="../comunity-photo.jpg" alt="" />
-                        </div>
-
-                    </div>
-                </>
-            )}
-
-            <div className="Homepage_memberships">
-                <div className="Homepage_memberships_heading">
-                    {showMembershipsHeading && <h1>{membershipsHeading}</h1>}
-                    {showMembershipsDescription && <h2>{membershipsDescription}</h2>}
-                </div>
-                {showMembershipCards && (
-                    <div className="Homepage_memberships_cards">
-                        {membershipCards?.map((card, index) => (
-                            <a href={card.link} target='_blank'>
-                                <div key={index} className="Homepage_memberships_cards_card">
-                                    <img src={urlFor(card.image)} alt={card.title} className='Homepage_memberships_cards_card_img' />
-                                    <div className="Homepage_card_box1">
-                                        <div className="Homepage_card_box1_price1">${card.price.monthly}/Monthly</div>
-                                        <div className="Homepage_card_box1_price2">${card.price.annually}/Annually</div>
-                                    </div>
-                                    <div className="Homepage_card_box2">
-                                        <h3>{card.title}</h3>
-                                        <Link to={card.link}> <img src={icon} alt="icon" /></Link>
-
-                                    </div>
-                                    <div className="Homepage_card_box3">
-                                        <ul>
-                                            {card.features?.map((feature, i) => (
-                                                <li key={i}>{feature}</li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                </div>
-                            </a>
-                        ))}
-                    </div>
+            <header className="Home_hero">
+                {videoSrc && (
+                    <video
+                        ref={videoRef}
+                        className="Home_hero_video"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="auto"
+                        poster="/bannerbg.png"
+                        aria-hidden="true"
+                    >
+                        <source src={videoSrc} type="video/mp4" />
+                    </video>
                 )}
-                <div className="Homepage_memberships_button">
-                    <Link to={membershipSectionLink && membershipSectionLink}>
-                        <button>
-                            Explore More!
-                        </button>
-                    </Link>
-
+                <div className="Home_hero_scrim" aria-hidden="true" />
+                <Navbar />
+                <div className="Home_hero_content">
+                    <h1>Affordable squash for all levels in Atlanta</h1>
+                    <div className="Home_hero_actions">
+                        <a href={BOOK_NOW_URL} className="btn btn--light btn--lg">
+                            Book a court
+                        </a>
+                        <SmartLink href={membershipSectionLink} className="btn btn--ghost-light btn--lg">
+                            View memberships
+                        </SmartLink>
+                    </div>
                 </div>
-            </div>
+            </header>
 
-            {
-                showJoinSection &&
-                <>
-                    <div className="Homepage_join" >
-                        <div className="Home_join_innerBox" style={{
-                            backgroundImage: joinBackgroundImage ? `url(${urlFor(joinBackgroundImage)})` : 'none'
-                        }}>
-                            <h1>{joinHeading}</h1>
-                            <Link to={joinSectionLink}>
-                                <button>{joinButtonText}</button>
-                            </Link>
+            <main>
+                <section className="Home_intro" aria-label="About Atlanta Community Squash">
+                    <img
+                        className="Home_intro_logo"
+                        src={logo}
+                        alt="Atlanta Community Squash"
+                        width="3300"
+                        height="500"
+                    />
+                    {showDescHeading && homepageDescHeading && (
+                        <h2 className="Home_intro_heading">{homepageDescHeading}</h2>
+                    )}
+                    {showDescText && homepageDescText && <p>{homepageDescText}</p>}
+                </section>
 
+                {showOurStrengthSection && (
+                    <section className="Home_section Home_strength" aria-labelledby="home-strength-heading">
+                        <div className="Home_container Home_section_head">
+                            <h2 id="home-strength-heading" className="Home_section_title">
+                                {ourStrengthHeading}
+                            </h2>
+                            {ourStrengthSubheading && (
+                                <p className="Home_section_subtitle">{ourStrengthSubheading}</p>
+                            )}
+                            {ourStrengthDescription && (
+                                <p className="Home_section_text">{ourStrengthDescription}</p>
+                            )}
                         </div>
-                    </div>
-                </>
+                        <div className="Home_container">
+                            <picture className="Home_strength_photo">
+                                <source srcSet="/comunity-photo.avif" type="image/avif" />
+                                <img
+                                    src="/comunity-photo.jpg"
+                                    alt="A collage of ACS members, juniors and coaches at events and on court"
+                                    width="1341"
+                                    height="460"
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            </picture>
+                        </div>
+                    </section>
+                )}
 
-            }
-            {
-                podcastSectionVisibility && <div className="galleryPage_podcast">
-                    <div className="galleryPage_podcast_heading">
-                        <h1>EXPLORE OUR COMMUNITY THROUGH PODCASTS</h1>
-                    </div>
-                    <div className="galleryPage_podcast_main">
-                        {selectedPodcast && (
-                            <div className="gallery_podcast_main_box">
-                                <div className="gallery_podcast_main_box_image">
-                                    <img src={urlFor(selectedPodcast.bannerImg).url()} alt="Podcast banner" />
-                                </div>
-                                <div className="gallery_podcast_main_box_content">
-                                    <h2>{selectedPodcast.name}</h2>
-                                    <h3>{selectedPodcast.subHead}</h3>
-                                    <p>{selectedPodcast.desc}</p>
-                                    <ReactAudioPlayer
-                                        src={makeUrl(selectedPodcast.audio.asset._ref)}
-                                        controls
-                                        type="audio" />
-                                </div>
+                <section className="Home_section Home_memberships" aria-labelledby="home-memberships-heading">
+                    <div className="Home_container">
+                        <div className="Home_section_head">
+                            {showMembershipsHeading && (
+                                <h2 id="home-memberships-heading" className="Home_section_title">
+                                    {membershipsHeading}
+                                </h2>
+                            )}
+                            {showMembershipsDescription && membershipsDescription && (
+                                <p className="Home_section_subtitle">{membershipsDescription}</p>
+                            )}
+                        </div>
+
+                        {showMembershipCards && membershipCards?.length > 0 && (
+                            <ul className="Home_cards">
+                                {membershipCards.map((card) => (
+                                    <li key={card._key || card.title} className="Home_card">
+                                        {card.image?.asset && (
+                                            <img
+                                                className="Home_card_img"
+                                                src={imageUrl(card.image, 800)}
+                                                alt=""
+                                                loading="lazy"
+                                                decoding="async"
+                                            />
+                                        )}
+                                        <div className="Home_card_body">
+                                            <h3 className="Home_card_title">{card.title}</h3>
+                                            {card.price && (
+                                                <div className="Home_card_prices">
+                                                    {card.price.monthly != null && (
+                                                        <span className="Home_price Home_price--monthly">
+                                                            {formatPrice(card.price.monthly)} / month
+                                                        </span>
+                                                    )}
+                                                    {card.price.annually != null && (
+                                                        <span className="Home_price Home_price--annual">
+                                                            {formatPrice(card.price.annually)} / year
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
+                                            {card.features?.length > 0 && (
+                                                <ul className="Home_card_features">
+                                                    {card.features.map((feature, i) => (
+                                                        <li key={i}>{feature.trim()}</li>
+                                                    ))}
+                                                </ul>
+                                            )}
+                                            {card.link && (
+                                                <a
+                                                    className="Home_card_link"
+                                                    href={card.link}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    View {card.title} plan
+                                                    <ArrowUpRight size={18} aria-hidden="true" />
+                                                </a>
+                                            )}
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+
+                        {membershipSectionLink && (
+                            <div className="Home_section_cta">
+                                <SmartLink href={membershipSectionLink} className="btn btn--primary btn--lg">
+                                    Explore More!
+                                </SmartLink>
                             </div>
                         )}
                     </div>
-                    <div className="galleryPage_podcast_suggestions">
-                        <h2>More Episodes</h2>
-                        <div className="galleryPage_podcast_suggestions_list">
-                            {podcastData && podcastData.slice(selectedPodcast.index).map((episode, index) => (
-                                <div
-                                    key={index}
-                                    className="galleryPage_podcast_suggestion_item"
-                                    onClick={() => handlePodcastClick(episode)}
-                                >
-                                    <img src={urlFor(episode.bannerImg).url()} alt={`Episode ${episode.episodeNo} banner`} />
-                                    <div className="galleryPage_podcast_suggestion_item_content">
-                                        <h4>{episode.subHead}</h4>
-                                        <h3>{episode.name}</h3>
-                                        <p>{episode.desc.substring(0, 100)}...</p>
-                                    </div>
-                                </div>
-                            ))}
+                </section>
+
+                {showJoinSection && joinHeading && (
+                    <section className="Home_join" aria-labelledby="home-join-heading">
+                        <div className="Home_container">
+                            <div
+                                className="Home_join_box"
+                                style={joinBg ? { backgroundImage: `url(${joinBg})` } : undefined}
+                            >
+                                <h2 id="home-join-heading">{joinHeading}</h2>
+                                {joinButtonText && (
+                                    <SmartLink href={joinSectionLink} className="btn btn--light btn--lg">
+                                        {joinButtonText}
+                                    </SmartLink>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                </div>
-            }
+                    </section>
+                )}
+
+                {podcastSectionVisibility && selectedPodcast && (
+                    <section className="Home_section Home_podcasts" aria-labelledby="home-podcasts-heading">
+                        <div className="Home_container">
+                            <div className="Home_section_head">
+                                <h2 id="home-podcasts-heading" className="Home_section_title">
+                                    Explore our community through podcasts
+                                </h2>
+                            </div>
+
+                            <article className="Home_podcast_featured" ref={featuredRef}>
+                                <div className="Home_podcast_featured_media">
+                                    {selectedPodcast.bannerImg?.asset && (
+                                        <img
+                                            src={imageUrl(selectedPodcast.bannerImg, 800)}
+                                            alt=""
+                                            decoding="async"
+                                        />
+                                    )}
+                                </div>
+                                <div className="Home_podcast_featured_body">
+                                    <p className="Home_podcast_label">{selectedPodcast.name}</p>
+                                    <h3 className="Home_podcast_title">{selectedPodcast.subHead}</h3>
+                                    {selectedPodcast.desc && (
+                                        <p className="Home_podcast_desc">{selectedPodcast.desc}</p>
+                                    )}
+                                    {fileUrl(selectedPodcast.audio?.asset?._ref) && (
+                                        <audio
+                                            key={selectedPodcast._key || activeIndex}
+                                            className="Home_podcast_audio"
+                                            controls
+                                            preload="metadata"
+                                            src={fileUrl(selectedPodcast.audio.asset._ref)}
+                                            aria-label={`Play ${selectedPodcast.name}`}
+                                        />
+                                    )}
+                                </div>
+                            </article>
+
+                            {otherEpisodes.length > 0 && (
+                                <div className="Home_podcast_more">
+                                    <h3 className="Home_podcast_more_title">More episodes</h3>
+                                    <ul className="Home_podcast_list">
+                                        {otherEpisodes.map(({ episode, index }) => (
+                                            <li key={episode._key || index}>
+                                                <button
+                                                    type="button"
+                                                    className="Home_podcast_item"
+                                                    onClick={() => selectEpisode(index)}
+                                                >
+                                                    <span className="Home_podcast_item_media">
+                                                        {episode.bannerImg?.asset && (
+                                                            <img
+                                                                src={imageUrl(episode.bannerImg, 600)}
+                                                                alt=""
+                                                                loading="lazy"
+                                                                decoding="async"
+                                                            />
+                                                        )}
+                                                        <span className="Home_podcast_item_play" aria-hidden="true">
+                                                            <Play size={18} fill="currentColor" />
+                                                        </span>
+                                                    </span>
+                                                    <span className="Home_podcast_item_body">
+                                                        <span className="Home_podcast_label">{episode.name}</span>
+                                                        <span className="Home_podcast_item_title">{episode.subHead}</span>
+                                                        {episode.desc && (
+                                                            <span className="Home_podcast_item_desc">{episode.desc}</span>
+                                                        )}
+                                                    </span>
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                        </div>
+                    </section>
+                )}
+            </main>
 
             <Footer />
         </div>

@@ -1,395 +1,175 @@
-@import url("https://fonts.cdnfonts.com/css/caecilia-lt-pro");
-@import url("https://fonts.cdnfonts.com/css/gotham-9");
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&display=swap");
-
-:root {
-  --primary-color: #2a328f;
-  --text-color: #484646;
-  --white: #fff;
-  --shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-  --secondary: #f1f5f9;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: "Inter", sans-serif;
-  line-height: 1.6;
-  color: var(--text-color);
-}
+/* =========================================================================
+   Gallery page. Scoped under .galleryPage; tokens from index.css.
+   Banner and tabs match the Programs page.
+   ========================================================================= */
 
 .galleryPage {
   max-width: 100%;
   overflow-x: hidden;
 }
 
-.galleryPage_banner {
-  min-height: 70vh;
+.galleryPage main ul,
+.galleryPage main li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-indent: 0;
+}
+
+.galleryPage .Gal_container {
   width: 100%;
-  background: center/cover no-repeat;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.galleryPage .Gal_section {
+  padding: var(--space-section) 0 var(--space-xl);
+}
+
+/* ---------- Banner ---------- */
+
+.galleryPage .Gal_banner {
   position: relative;
-  margin-bottom: 5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* Kept short: the current CMS banner image is only 576px wide */
+  min-height: clamp(18rem, 45svh, 28rem);
+  padding: calc(var(--nav-height) + var(--space-xl)) var(--gutter) clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  background: var(--primary-deep) center 55% / cover no-repeat;
 }
 
-.galleryPage_banner_heading {
-  position: absolute;
-  bottom: 3rem;
-  left: 0;
-  right: 0;
+.galleryPage .Gal_banner_heading {
   text-align: center;
 }
 
-.galleryPage_banner_heading h1 {
+.galleryPage .Gal_banner_heading h1 {
   color: var(--white);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 16px rgba(20, 26, 92, 0.55), 0 1px 3px rgba(20, 26, 92, 0.4);
 }
 
-.galleryPage_gallery {
-  width: 100%;
-  height: max-content;
-  margin-bottom: 10vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.galleryPage_gallery_nav {
-  display: flex;
-  width: 100%;
-  height: max-content;
-  justify-content: center;
-  align-items: center;
-  gap: 2rem;
-  margin-bottom: 2rem;
-}
-
-.galleryPage_gallery_nav p {
-  cursor: pointer;
-  padding: 0.5rem 1rem;
-  transition: all 0.3s ease;
-  border-bottom: 2px solid transparent;
-}
-
-.galleryPage_gallery_nav p:hover {
+.galleryPage .Gal_banner_heading.banner-title--on-light h1 {
   color: var(--primary-color);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.9), 0 0 4px rgba(255, 255, 255, 0.9);
 }
 
-.galleryPage_gallery_nav p.active,
-.galleryPage_gallery_nav p.active:hover {
-  background-color: var(--primary-color);
-  color: var(--white);
-  font-weight: bold;
-}
+/* ---------- Album tabs ---------- */
 
-.galleryPage_gallery_images {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.galleryPage_gallery_images_gallery {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
-  width: 100%;
-}
-
-.galleryPage_gallery_images_gallery div {
-  display: contents;
-}
-
-.galleryPage_gallery_images_gallery img {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border-radius: 8px;
-  box-shadow: var(--shadow);
-  transition: transform 0.3s ease;
-}
-
-.galleryPage_gallery_images_gallery img:hover {
-  transform: scale(1.05);
-}
-
-.galleryPage_review {
-  width: 100%;
-  margin-bottom: 10vh;
-  background-color: var(--secondary);
+.galleryPage .Gal_tabs_wrap {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 2rem 0;
+  justify-content: center;
+  margin-bottom: var(--space-2xl);
 }
 
-.galleryPage_review_heading {
-  margin-bottom: 2rem;
-  text-align: center;
-}
-
-.galleryPage_review_container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.galleryPage_review_reviews {
+.galleryPage .Gal_tabs {
   display: flex;
+  gap: 4px;
+  max-width: 100%;
+  padding: 5px;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  border: 1px solid #e4e7ef;
+  border-radius: var(--radius-pill);
+  background: var(--background-light);
   scrollbar-width: none;
-  -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+  scroll-padding: 5px;
 }
 
-.galleryPage_review_reviews::-webkit-scrollbar {
+.galleryPage .Gal_tabs::-webkit-scrollbar {
   display: none;
 }
 
-.galleryPage_review_reviews_box {
-  flex: 0 0 100%;
-  scroll-snap-align: start;
-  display: flex;
-  padding: 1rem;
-  height: 400px;
-  width: 100%;
-}
-
-.galleryPage_review_reviews_box_img {
-  width: 30%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.galleryPage_review_reviews_box_img img {
-  max-height: 200px;
-  max-width: 200px;
-  object-fit: cover;
-  border-radius: 50%;
-}
-
-.galleryPage_review_reviews_box_content {
-  width: 60%;
-  padding-left: 2rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.galleryPage_review_reviews_box_content_text {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  height: 250px;
-  overflow-y: auto;
-}
-
-.galleryPage_review_reviews_box_content_text p {
-  line-height: 1.6;
-}
-
-.galleryPage_review_reviews_box_content_text img {
-  height: 2rem;
-  width: 2rem;
-}
-
-.galleryPage_review_reviews_box_content_author {
-  margin-top: 1rem;
-  text-align: right;
-}
-
-.galleryPage_review_navigation {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 2rem;
-}
-
-.galleryPage_review_navigation button {
-  padding: 0.5rem 1rem;
-  background-color: var(--primary-color);
-  color: var(--white);
+.galleryPage .Gal_tab {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0.55rem 1.05rem;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--primary-color);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
-  font-family: "Gotham 9", sans-serif;
-  transition: opacity 0.3s ease;
+  scroll-snap-align: start;
+  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
 }
 
-.galleryPage_review_navigation button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.galleryPage .Gal_tab:hover:not(.is-selected) {
+  background: rgba(42, 50, 143, 0.08);
 }
 
-.galleryPage_podcast_heading {
-  width: 100%;
-  max-width: 1200px;
-  margin-bottom: 2rem;
+.galleryPage .Gal_tab.is-selected {
+  background: var(--primary-color);
+  color: var(--white);
+  box-shadow: 0 4px 12px rgba(42, 50, 143, 0.25);
+}
+
+/* ---------- Album heading ---------- */
+
+.galleryPage .Gal_album_head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-bottom: var(--space-md);
   text-align: center;
 }
 
-.galleryPage_podcast_heading h1 {
+.galleryPage .Gal_album_head h2 {
   color: var(--primary-color);
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
-.galleryPage_podcast_main {
-  width: 100%;
-  max-width: 1200px;
-  margin-bottom: 3rem;
+.galleryPage .Gal_album_head p {
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.gallery_podcast_main_box {
+/* ---------- Empty & error states ---------- */
+
+.galleryPage .Gal_empty {
   display: flex;
-  background-color: var(--white);
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: var(--shadow);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 1.5rem + 4vw, 4rem) var(--gutter);
+  border: 1px dashed rgba(42, 50, 143, 0.3);
+  border-radius: var(--radius-lg);
+  background: var(--background-light);
+  text-align: center;
 }
 
-.gallery_podcast_main_box_image {
-  width: 30%;
-  min-height: 250px;
-}
-
-.gallery_podcast_main_box_image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.gallery_podcast_main_box_content {
-  width: 70%;
-  padding: 2rem;
-}
-
-.gallery_podcast_main_box_content h2 {
-  margin-bottom: 1rem;
-}
-
-.gallery_podcast_main_box_content p {
-  margin-bottom: 1rem;
-}
-
-.gallery_podcast_main_box_content audio {
-  width: 100%;
-}
-
-.galleryPage_podcast_suggestions {
-  width: 100%;
-  max-width: 1200px;
-  margin-bottom: 10vh;
-}
-
-.galleryPage_podcast_suggestions h2 {
-  margin-bottom: 1rem;
+.galleryPage .Gal_empty h2 {
   color: var(--primary-color);
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+  font-weight: 800;
 }
 
-.galleryPage_podcast_suggestions_list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 1.5rem;
+.galleryPage .Gal_empty p {
+  color: var(--text-muted);
+  font-size: var(--fs-lead);
 }
 
-.galleryPage_podcast_suggestion_item {
-  background-color: var(--white);
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  transition: transform 0.3s ease;
-}
-
-.galleryPage_podcast_suggestion_item:hover {
-  transform: translateY(-5px);
-}
-
-.galleryPage_podcast_suggestion_item img {
-  width: 100%;
-  height: 150px;
-  object-fit: cover;
-}
-
-.galleryPage_podcast_suggestion_item_content {
-  padding: 1rem;
-}
-
-.galleryPage_podcast_suggestion_item_content h4 {
-  margin-bottom: 0.5rem;
-}
-
-.galleryPage_podcast_suggestion_item_content p {
-  margin-bottom: 0.5rem;
-}
-
-.galleryPage_podcast_suggestion_item_content p {
-  color: var(--text-color);
-}
-
-@media (max-width: 768px) {
-  .gallery_podcast_main_box {
-    flex-direction: column;
-  }
-
-  .gallery_podcast_main_box_image,
-  .gallery_podcast_main_box_content {
-    width: 100%;
-  }
-
-  .gallery_podcast_main_box_image {
-    height: 200px;
-  }
-}
-
-@media (max-width: 480px) {
-  .galleryPage_podcast_suggestions_list {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 1200px) {
-  .galleryPage_gallery_images_gallery {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (max-width: 900px) {
-  .galleryPage_gallery_images_gallery {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .galleryPage_review_reviews_box {
-    flex-direction: column;
-  }
-
-  .galleryPage_review_reviews_box_img,
-  .galleryPage_review_reviews_box_content {
-    width: 100%;
-  }
-
-  .galleryPage_review_reviews_box_content {
-    padding-left: 0;
-    margin-top: 1rem;
-  }
-  .galleryPage_banner {
-    min-height: 40vh;
-    width: 100%;
-    background: center/cover no-repeat;
-    position: relative;
-    margin-bottom: 5rem;
-  }
-}
-
-@media (max-width: 600px) {
-  .galleryPage_gallery_images_gallery {
-    grid-template-columns: 1fr;
-  }
-
-  .galleryPage_gallery_nav {
-    flex-wrap: wrap;
-  }
+.galleryPage .Gal_state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  min-height: 70svh;
+  padding: calc(var(--nav-height) + var(--space-xl)) var(--gutter) var(--space-xl);
+  text-align: center;
 }

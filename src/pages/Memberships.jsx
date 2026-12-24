@@ -1,304 +1,423 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import '../css/Membership.css';
-import client, { urlFor } from '../sanity/sanityClient';
-import icon from '../assets/Home/Icon.png';
 import Loading from '../components/Loading';
-import eventPointer from '../assets/Membership/Vector.png';
-import { Link } from 'react-router-dom';
+import CancellationPolicy from '../components/CancellationPolicy';
+import client from '../sanity/sanityClient';
 import useBannerTitleContrast from '../hooks/useBannerTitleContrast';
+import { cleanText, formatMoney, imageUrl, toAmount } from '../utils/content';
+import '../css/Membership.css';
 
+const PAGE_QUERY = `*[_type == "membershipsPage"][0]`;
+
+// Decide where a CMS plan entry belongs; editors can override with "Show As".
+const planKind = (plan) => {
+    if (['plan', 'option', 'policy'].includes(plan.displayAs)) return plan.displayAs;
+    if (toAmount(plan.monthlyPrice) !== null && toAmount(plan.annualPrice) !== null) return 'plan';
+    const hasPrice = [plan.monthlyPrice, plan.annualPrice, plan.initiationFee].some((v) => toAmount(v) !== null);
+    if (!plan.link && !hasPrice) return 'policy';
+    return 'option';
+};
+
+const ExternalLink = ({ href, className, children, ...rest }) =>
+    href ? (
+        <a href={href} className={className} target="_blank" rel="noopener noreferrer" {...rest}>
+            {children}
+        </a>
+    ) : null;
+
+const FeatureList = ({ features, className }) => {
+    const items = (features || []).map(cleanText).filter(Boolean);
+    if (!items.length) return null;
+    return (
+        <ul className={`Mem_features ${className || ''}`}>
+            {items.map((feature, i) => (
+                <li key={i}>
+                    <Check className="Mem_features_icon" size={20} strokeWidth={3} aria-hidden="true" />
+                    <span>{feature}</span>
+                </li>
+            ))}
+        </ul>
+    );
+};
+
+const PlanCard = ({ plan }) => {
+    const title = cleanText(plan.title);
+    const monthly = toAmount(plan.monthlyPrice);
+    const annual = toAmount(plan.annualPrice);
+    const fee = toAmount(plan.initiationFee);
+    const saving = monthly !== null && annual !== null ? monthly * 12 - annual : 0;
+    const img = imageUrl(plan.image, 900);
+
+    return (
+        <article className="Mem_plan">
+            {img && <img className="Mem_plan_img" src={img} alt="" loading="lazy" decoding="async" />}
+            <div className="Mem_plan_body">
+                <h3 className="Mem_plan_title">{title}</h3>
+
+                <div className="Mem_plan_pricing">
+                    {monthly !== null && (
+                        <p className="Mem_plan_price">
+                            <span className="Mem_plan_amount">{formatMoney(monthly)}</span>
+                            <span className="Mem_plan_period">/ month</span>
+                        </p>
+                    )}
+                    {annual !== null && (
+                        <p className="Mem_plan_annual">
+                            or {formatMoney(annual)} / year
+                            {saving > 0 && <strong> (save {formatMoney(saving)})</strong>}
+                        </p>
+                    )}
+                    {fee !== null && <p className="Mem_plan_fee">Plus {formatMoney(fee)} initiation fee</p>}
+                </div>
+
+                <FeatureList features={plan.features} />
+
+                {plan.link && (
+                    <ExternalLink href={plan.link} className="Mem_plan_button">
+                        {cleanText(plan.buttonText) || `Join as ${title}`}
+                    </ExternalLink>
+                )}
+            </div>
+        </article>
+    );
+};
+
+const OptionCard = ({ plan }) => {
+    const title = cleanText(plan.title);
+    const monthly = toAmount(plan.monthlyPrice);
+    const annual = toAmount(plan.annualPrice);
+    const fee = toAmount(plan.initiationFee);
+    const onlyFee = fee !== null && monthly === null && annual === null;
+    const img = imageUrl(plan.image, 700);
+
+    return (
+        <article className="Mem_option">
+            {img && <img className="Mem_option_img" src={img} alt="" loading="lazy" decoding="async" />}
+            <div className="Mem_option_body">
+                <h3 className="Mem_option_title">{title}</h3>
+                {(monthly !== null || annual !== null || fee !== null) && (
+                    <p className="Mem_option_price">
+                        {monthly !== null && <span>{formatMoney(monthly)} / month</span>}
+                        {annual !== null && <span>{formatMoney(annual)} / year</span>}
+                        {onlyFee && <span>{formatMoney(fee)} fee</span>}
+                        {fee !== null && !onlyFee && <span className="Mem_option_fee">Plus {formatMoney(fee)} initiation fee</span>}
+                    </p>
+                )}
+                <FeatureList features={plan.features} className="Mem_features--compact" />
+                {plan.link && (
+                    <ExternalLink href={plan.link} className="Mem_option_link">
+                        {cleanText(plan.buttonText) || 'View details'}
+                        <ArrowUpRight size={18} aria-hidden="true" />
+                    </ExternalLink>
+                )}
+            </div>
+        </article>
+    );
+};
+
+const CoachCard = ({ coach }) => {
+    const img = imageUrl(coach.image, 700);
+    const prices = [
+        [coach.prices?.hourly, 'hr'],
+        [coach.prices?.forty_five_minutes, '45 min'],
+        [coach.prices?.thirty_minutes, '30 min'],
+    ].filter(([value]) => toAmount(value) !== null);
+
+    return (
+        <article className="Mem_coach">
+            <div className="Mem_coach_media">{img && <img src={img} alt="" loading="lazy" decoding="async" />}</div>
+            <div className="Mem_coach_body">
+                {coach.caption && <p className="Mem_coach_caption">{cleanText(coach.caption)}</p>}
+                {coach.name && <h3 className="Mem_coach_name">{cleanText(coach.name)}</h3>}
+                {prices.length > 0 && (
+                    <p className="Mem_coach_prices">
+                        {prices.map(([value, unit]) => (
+                            <span key={unit}>
+                                {formatMoney(value)} / {unit}
+                            </span>
+                        ))}
+                    </p>
+                )}
+                {coach.link && (
+                    <ExternalLink href={coach.link} className="Mem_coach_link">
+                        View coach
+                        <ArrowUpRight size={18} aria-hidden="true" />
+                    </ExternalLink>
+                )}
+            </div>
+        </article>
+    );
+};
+
+const EMAIL_IN_TEXT = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
 
 const Memberships = () => {
     const [pageData, setPageData] = useState(null);
+    const [error, setError] = useState(false);
     const bannerRef = useRef(null);
     const bannerTitleRef = useRef(null);
-    const isBannerLight = useBannerTitleContrast(bannerRef, bannerTitleRef, pageData?.banner?.backgroundImage ? urlFor(pageData.banner.backgroundImage).url() : null);
+    const bannerUrl = imageUrl(pageData?.banner?.backgroundImage, 1920);
+    const isBannerLight = useBannerTitleContrast(bannerRef, bannerTitleRef, bannerUrl);
+
+    const load = useCallback(async () => {
+        try {
+            const result = await client.fetch(PAGE_QUERY);
+            if (!result) throw new Error('Memberships page document not found');
+            setPageData(result);
+            setError(false);
+        } catch (err) {
+            console.error('Could not load the memberships page:', err);
+            setError(true);
+        }
+    }, []);
 
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const result = await client.fetch('*[_type == "membershipsPage"][0]');
-                setPageData(result);
-                console.log('Fetched data from Sanity:', result);
-            } catch (error) {
-                console.error('Error fetching data from Sanity:', error);
-            }
-        };
-
-        fetchData();
-        const subscription = client.listen(`*[_type == "membershipsPage"]`).subscribe((update) => {
-            if (update.result) {
-                setPageData(update.result);
-            }
+        load();
+        const subscription = client.listen(PAGE_QUERY).subscribe({
+            next: (event) => {
+                if (event.type === 'mutation') load();
+            },
+            error: (err) => console.error('Memberships live updates stopped:', err),
         });
         return () => subscription.unsubscribe();
-    }, []);
+    }, [load]);
+
+    if (error && !pageData) {
+        return (
+            <div className="membershipPage">
+                <Navbar />
+                <div className="Mem_state" role="alert">
+                    <p>We couldn’t load the membership plans. Check your connection and try again.</p>
+                    <button type="button" className="btn btn--primary" onClick={load}>
+                        Try again
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     if (!pageData) return <Loading />;
 
+    const {
+        banner,
+        showMembershipPlans,
+        membershipPlans,
+        showWeeklyPrivateSessions,
+        weeklyPrivateSessions: wps,
+        showSummerCamp,
+        summerCamp,
+        showCallToAction,
+        callToAction: cta,
+        showEventBanner,
+        eventBanner: event,
+    } = pageData;
+
+    const plans = Array.isArray(membershipPlans) ? membershipPlans : [];
+    const mainPlans = plans.filter((p) => planKind(p) === 'plan');
+    const otherOptions = plans.filter((p) => planKind(p) === 'option');
+    const policies = plans.filter((p) => planKind(p) === 'policy');
+
+    const campImg = imageUrl(summerCamp?.image, 1600);
+    const ctaImg = imageUrl(cta?.background, 1600);
+    const eventImg = imageUrl(event?.eventBannerImage, 1600);
+    const eventCards = [event?.eventBannerCard1, event?.eventBannerCard2, event?.eventBannerCard3]
+        .map(cleanText)
+        .filter(Boolean);
+    const eventButtonText = cleanText(event?.eventBannerCardButton);
+    const eventEmail = eventButtonText.match(EMAIL_IN_TEXT)?.[0];
+
     return (
-
-        <div className='membershipPage'>
-
-            <div className="membershipPage_banner" ref={bannerRef} style={{ backgroundImage: `url(${urlFor(pageData.banner.backgroundImage).url()})` }}>
+        <div className="membershipPage">
+            <header
+                className="Mem_banner"
+                ref={bannerRef}
+                style={bannerUrl ? { backgroundImage: `url(${bannerUrl})` } : undefined}
+            >
                 <Navbar />
-                <div ref={bannerTitleRef} className={`membershipPage_banner_heading ${isBannerLight ? 'banner-title--on-light' : ''}`}>
-                    <h1>{pageData.banner?.heading?.trim() || 'MEMBERSHIP PLANS'}</h1>
+                <div
+                    ref={bannerTitleRef}
+                    className={`Mem_banner_heading ${isBannerLight ? 'banner-title--on-light' : ''}`}
+                >
+                    <h1>{cleanText(banner?.heading) || 'Membership Plans'}</h1>
                 </div>
-            </div>
-            {
-                pageData.showMembershipPlans &&
-                <div className="membershipPage_box1">
-                    <div className="membershipPage_box1_box1">
-                        {pageData.membershipPlans.map((plan, index) => (
-                            <a href={plan.link} target='/blank'>
-                                <div key={index} className="membershipPage_box1_card">
+            </header>
 
-                                    <div className="membershipPage_box1_card_img">
-                                        <img src={urlFor(plan.image).url()} alt={plan.title} />
-                                    </div>
-                                    <div className="membershipPage_box1_card_content">
+            <main>
+                {showMembershipPlans && mainPlans.length > 0 && (
+                    <section className="Mem_section Mem_plans" aria-labelledby="mem-plans-heading">
+                        <div className="Mem_container">
+                            <h2 id="mem-plans-heading" className="visually-hidden">
+                                Membership plans
+                            </h2>
+                            <ul className="Mem_plans_grid">
+                                {mainPlans.map((plan) => (
+                                    <li key={plan._key || plan.title}>
+                                        <PlanCard plan={plan} />
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </section>
+                )}
 
-                                        <div className="membershipPage_box1_card_content_price">
-                                            {
-                                                plan.monthlyPrice ? <div className="membershipPage_box1_card_content_price1">
+                {showMembershipPlans && otherOptions.length > 0 && (
+                    <section className="Mem_section Mem_options" aria-labelledby="mem-options-heading">
+                        <div className="Mem_container">
+                            <h2 id="mem-options-heading" className="Mem_section_title">
+                                Other options
+                            </h2>
+                            <ul className="Mem_options_grid">
+                                {otherOptions.map((plan) => (
+                                    <li key={plan._key || plan.title}>
+                                        <OptionCard plan={plan} />
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </section>
+                )}
 
-                                                    ${plan.monthlyPrice}/Monthly
+                {showMembershipPlans &&
+                    policies.map((policy) => (
+                        <CancellationPolicy
+                            key={policy._key || policy.title}
+                            title={policy.title}
+                            items={policy.features}
+                        />
+                    ))}
 
-                                                </div> : null
-                                            }
-                                            {
-                                                plan.annualPrice ? <div className='membershipPage_box1_card_content_price2'>
-                                                    ${plan.annualPrice}/Annually
-                                                </div> : null
-                                            }
-                                            {
-                                                plan.initiationFee ? <div className="membershipPage_box1_card_content_price_price3">
+                {showWeeklyPrivateSessions && wps?.coaches?.length > 0 && (
+                    <section className="Mem_section Mem_coaches" aria-labelledby="mem-coaches-heading">
+                        <div className="Mem_container">
+                            <h2 id="mem-coaches-heading" className="Mem_section_title">
+                                {cleanText(wps.heading) || 'Private lessons'}
+                            </h2>
+                            <ul className="Mem_coaches_grid">
+                                {wps.coaches.map((coach, i) => (
+                                    <li key={coach._key || i}>
+                                        <CoachCard coach={coach} />
+                                    </li>
+                                ))}
+                            </ul>
+                            {wps.learnMoreLink && (
+                                <div className="Mem_section_cta">
+                                    <ExternalLink href={wps.learnMoreLink} className="btn btn--primary btn--lg">
+                                        {cleanText(wps.learnMoreButton) || 'Learn more'}
+                                    </ExternalLink>
+                                </div>
+                            )}
+                        </div>
+                    </section>
+                )}
 
-                                                    {plan.title == "Summer Student Membership" ? `Fee - ${plan.initiationFee}` : `Initiation Fee - ${plan.initiationFee}`}
-
-                                                </div> : null
-
-                                            }
-                                        </div>
-                                        <div className="membershipPage_box1_card_content_heading">
-                                            <h3>{plan.title}</h3>
-                                            <Link to={plan.link}><img src={icon} alt="" /></Link>
-
-                                        </div>
-                                        <div className="membershipPage_box1_card_content_list">
-                                            {plan?.features.map((feature, i) => (
-                                                <li key={i}>{feature}</li>
+                {showSummerCamp && summerCamp && (
+                    <section className="Mem_section Mem_camp" aria-labelledby="mem-camp-heading">
+                        <div className="Mem_container">
+                            <h2 id="mem-camp-heading" className="Mem_section_title">
+                                {cleanText(summerCamp.heading) || 'Summer camp'}
+                            </h2>
+                            <div className="Mem_camp_layout">
+                                {campImg && (
+                                    <img
+                                        className="Mem_camp_img"
+                                        src={campImg}
+                                        alt={cleanText(summerCamp.heading) || 'Summer camp'}
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                )}
+                                <div className="Mem_camp_content">
+                                    {summerCamp.features?.length > 0 && (
+                                        <ul className="Mem_camp_features">
+                                            {summerCamp.features.map((feature, i) => (
+                                                <li key={feature._key || i}>
+                                                    {imageUrl(feature.icon, 120) && (
+                                                        <img src={imageUrl(feature.icon, 120)} alt="" width="48" height="48" />
+                                                    )}
+                                                    <p>{cleanText(feature.description)}</p>
+                                                </li>
                                             ))}
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </a>
-                        ))}
-
-                    </div>
-                </div>
-            }
-            {pageData.showWeeklyPrivateSessions && (
-
-                <div className="membershipPage_wps">
-                    <div className="membershipPage_wps_heading">
-                        <h1>{pageData.weeklyPrivateSessions.heading}</h1>
-                    </div>
-                    <div className="membershipPage_wps_cards">
-                        {pageData?.weeklyPrivateSessions.coaches.map((coach, index) => (
-                            <a href={coach.link} target='/blank'>
-                                <div key={index} className="membershipPage_wps_cards_card">
-                                    <div className="membershipPage_wps_cards_card_img">
-                                        <img src={urlFor(coach.image).url()} alt={coach.name} />
-                                    </div>
-                                    {coach.caption && (
-                                        <div className="membershipPage_wps_cards_card_caption">
-                                            <p>{coach.caption}</p>
-                                        </div>
+                                        </ul>
                                     )}
-                                    {coach.name && (
-                                        <div className="membershipPage_wps_cards_card_name">
-                                            <h3>{coach.name}</h3>
-                                        </div>
+                                    {summerCamp.SubHeading && (
+                                        <p className="Mem_camp_sub">{cleanText(summerCamp.SubHeading)}</p>
                                     )}
-                                    <div className="membershipPage_wps_cards_card_price">
-                                        {coach.prices?.hourly && (
-                                            <div className="membershipPage_wps_cards_card_price1">
-                                                ${coach.prices.hourly}/hr
-                                            </div>
-                                        )}
-                                        {coach.prices?.['forty_five_minutes'] && (
-                                            <div className="membershipPage_wps_cards_card_price2">
-                                                ${coach.prices['forty_five_minutes']}/45 min
-                                            </div>
-                                        )}
-                                        {coach.prices?.['thirty_minutes'] && (
-                                            <div className="membershipPage_wps_cards_card_price3">
-                                                ${coach.prices['thirty_minutes']}/30 min
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="membershipPage_wps_cards_card_button">
-                                        <Link to={coach.link}>
-                                            <p>View Coach</p>
-                                            <img src={icon} alt="" />
-                                        </Link>
-                                    </div>
-                                </div>
-                            </a>
-                        ))}
-                    </div>
-                    <div className="membershipPage_wps_button">
-                        <Link to={pageData.weeklyPrivateSessions.learnMoreLink}>
-                            <button>{pageData.weeklyPrivateSessions.learnMoreButton}</button>
-                        </Link>
-                    </div>
-                </div>
-            )
-            }
-            {/* {
-                pageData.showAdultProgramming && <div className="membershipPage_ap">
-                    <div className="membershipPage_ap_heading">
-                        <h1>{pageData.adultProgramming.heading}</h1>
-                    </div>
-                    <div className="membershipPage_ap_cards">
-                        {pageData?.adultProgramming.programs.map((program, index) => (
-                            <a >
-                                <div key={index} className="membershipPage_ap_cards_card">
-                                    <div className="membershipPage_ap_cards_img">
-                                        <img src={urlFor(program.image).url()} alt={program.title} />
-                                    </div>
-                                    <div className="membershipPage_ap_cards_title">
-                                        <h3>{program.title}</h3>
-                                    </div>
-                                    {
-                                        program.price && <div className="membershipPage_ap_cards_prices">
-                                            <div className="membershipPage_ap_cards_prices_priceBox">
-                                                {program.price}
-                                            </div>
-                                        </div>
-                                    }
-
-                                    <div className="membershipPage_ap_cards_list">
-                                        {
-                                            program?.details?.map((detail, index) => (
-                                                <li key={index}>{detail}</li>
-                                            ))
-                                        }
-                                    </div>
-                                </div>
-                            </a>
-                        ))}
-                    </div>
-                </div>
-            }
-            {
-                pageData.showJuniorProgramming && <div className='membershipPage_jp'>
-                    <div className="membershipPage_jp_heading">
-                        <h1>{pageData.juniorProgramming.heading}</h1>
-                    </div>
-                    <div className="membershipPage_jp_cards">
-                        {pageData.juniorProgramming.programs.map((program, index) => (
-                            <a href={program.link} target='_blank'>
-                                <div key={index} className="membershipPage_jp_cards_card">
-                                    <div className="membershipPage_jp_cards_img">
-                                        <img src={urlFor(program.image).url()} alt={program.title} />
-                                    </div>
-                                    <div className="membershipPage_jp_cards_title">
-                                        <h3>{program.title}</h3>
-                                    </div>
-                                    <div className="membershipPage_jp_cards_list">
-                                        <li>{program.description}</li>
-                                    </div>
-                                    <div className="membershipPage_jp_cards_button">
-                                        <Link to={program.link}>
-                                            <p>{program.buttonText}</p>
-                                            <img src={icon} alt="" />
-                                        </Link>
-
-                                    </div>
-                                </div>
-                            </a>
-                        ))}
-                    </div>
-                </div>
-            } */}
-            {
-                pageData.showSummerCamp &&
-                <div className="membershipPage_Sc">
-                    <div className="membershipPage_Sc_heading">
-                        <h1>{pageData.summerCamp.heading}</h1>
-                    </div>
-                    <div className="membershipPage_Sc_content">
-                        <div className="membershipPage_Sc_content_img">
-                            <img src={urlFor(pageData.summerCamp.image).url()} alt="Summer Camp" />
-                        </div>
-                        <div className="membershipPage_Sc_content_list">
-                            {pageData?.summerCamp?.features?.map((feature, index) => (
-                                <div key={index} className="membershipPage_Sc_content_list_item">
-                                    <img src={urlFor(feature.icon).url()} alt="" />
-                                    <p>{feature.description}</p>
-                                </div>
-                            ))}
-                            <h2>{pageData.summerCamp.SubHeading}</h2>
-
-                            <Link to={pageData.summerCamp.registerButtonLink}><button>{pageData.summerCamp.registerButtonText}</button></Link>
-                        </div>
-                    </div>
-                </div>
-            }
-            {
-                pageData.showCallToAction && <div className="membershipPage_SQ">
-                    <div className="membershipPage_SQ_internalBox" style={{ backgroundImage: `url(${urlFor(pageData.callToAction.background).url()})` }}>
-                        <h1>{pageData.callToAction.text}</h1>
-                        <Link to={pageData.callToAction.buttonLink}><button>{pageData.callToAction.buttonText}</button></Link>
-                    </div>
-                </div>
-            }
-            {
-                pageData.showEventBanner &&
-                <div className="membershipPage_event_banner">
-                    <div className="membershipPage_event_banner_internalBox" style={{ backgroundImage: `url(${urlFor(pageData.eventBanner.eventBannerImage).url()})` }}>
-                        <div className="membershipPage_event_banner_internalBox_box1">
-                            <h1>{pageData.eventBanner.evenetBannerTitle}</h1>
-                            <h3>{pageData.eventBanner.eventBannerSubHeading}</h3>
-                            <button>{pageData.eventBanner.eventBannerCardButton}</button>
-                        </div>
-                        <div className="membershipPage_event_banner_internalBox_box2">
-                            <div className="membershipPage_event_banner_internalBox_box2_box1">
-                                <div className="membershipPage_event_banner_internalBox_box2_box1_card">
-                                    <p>{pageData.eventBanner.eventBannerCard1}</p>
-                                </div>
-                                <div className="membershipPage_event_banner_internalBox_box2_box1_card">
-                                    <p>{pageData.eventBanner.eventBannerCard2}</p>
-                                </div>
-                                <div className="membershipPage_event_banner_internalBox_box2_box1_card">
-                                    <p>{pageData.eventBanner.eventBannerCard3}</p>
-                                </div>
-                            </div>
-                            <div className="membershipPage_event_banner_internalBox_box2_box2">
-                                <div className="membershipPage_event_banner_internalBox_box2_box2_list">
-                                    <h1>Camp Includes</h1>
-                                    {
-                                        pageData.eventBanner.eventBannerFeatures.map((feature, index) => (
-                                            <div key={index} className="membershipPage_event_banner_internalBox_box2_box2_list_item">
-                                                <img src={eventPointer} className='membershipPage_event_banner_internalBox_box2_box2_list_item_img' alt="" />
-                                                <p>{feature}</p>
-                                            </div>
-                                        ))
-                                    }
+                                    {summerCamp.registerButtonLink && (
+                                        <ExternalLink
+                                            href={summerCamp.registerButtonLink}
+                                            className="btn btn--primary btn--lg"
+                                        >
+                                            {cleanText(summerCamp.registerButtonText) || 'Register now'}
+                                        </ExternalLink>
+                                    )}
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-            }
+                    </section>
+                )}
+
+                {showEventBanner && event && (
+                    <section className="Mem_section Mem_event" aria-labelledby="mem-event-heading">
+                        <div className="Mem_container">
+                            <div
+                                className="Mem_event_box"
+                                style={eventImg ? { backgroundImage: `url(${eventImg})` } : undefined}
+                            >
+                                <div className="Mem_event_head">
+                                    <h2 id="mem-event-heading">{cleanText(event.eventBannerTitle)}</h2>
+                                    {event.eventBannerSubHeading && (
+                                        <p className="Mem_event_sub">{cleanText(event.eventBannerSubHeading)}</p>
+                                    )}
+                                    {eventCards.length > 0 && (
+                                        <ul className="Mem_event_chips">
+                                            {eventCards.map((text, i) => (
+                                                <li key={i}>{text}</li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                    {eventButtonText &&
+                                        (eventEmail ? (
+                                            <a className="btn btn--light btn--lg" href={`mailto:${eventEmail}`}>
+                                                {eventButtonText}
+                                            </a>
+                                        ) : (
+                                            <p className="Mem_event_contact">{eventButtonText}</p>
+                                        ))}
+                                </div>
+                                {event.eventBannerFeatures?.length > 0 && (
+                                    <div className="Mem_event_panel">
+                                        <h3>Camp includes</h3>
+                                        <FeatureList features={event.eventBannerFeatures} className="Mem_features--light" />
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </section>
+                )}
+
+                {showCallToAction && cta?.text && (
+                    <section className="Mem_section Mem_cta" aria-labelledby="mem-cta-heading">
+                        <div className="Mem_container">
+                            <div
+                                className="Mem_cta_box"
+                                style={ctaImg ? { backgroundImage: `url(${ctaImg})` } : undefined}
+                            >
+                                <h2 id="mem-cta-heading">{cleanText(cta.text)}</h2>
+                                {cta.buttonLink && (
+                                    <ExternalLink href={cta.buttonLink} className="btn btn--light btn--lg">
+                                        {cleanText(cta.buttonText) || 'Sign up now'}
+                                    </ExternalLink>
+                                )}
+                            </div>
+                        </div>
+                    </section>
+                )}
+            </main>
+
             <Footer />
-        </div >
+        </div>
     );
 };
 

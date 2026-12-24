@@ -1,791 +1,649 @@
-@import url("https://fonts.cdnfonts.com/css/caecilia-lt-pro");
-@import url("https://fonts.cdnfonts.com/css/gotham-9");
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&display=swap");
-
-:root {
-  --primary-color: #2a328f;
-  --text-color: #484646;
-  --white: #fff;
-  --shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-}
-
-ul {
-  list-style-position: inside;
-}
-
-li {
-  text-indent: -1.2em;
-  padding-left: 1.8em;
-}
-
-li::marker {
-  font-size: 1em;
-}
-
-a {
-  text-decoration: none;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: "Inter", sans-serif;
-  line-height: 1.6;
-  color: var(--text-color);
-}
-
 .membershipPage {
   max-width: 100%;
   overflow-x: hidden;
 }
 
-.membershipPage_banner {
-  min-height: 70vh;
+/* =========================================================================
+   Memberships page (rebuilt). Scoped under .membershipPage; tokens from
+   index.css.
+   ========================================================================= */
+
+.membershipPage {
+  --mem-border: #e4e7ef;
+  --mem-check: var(--court-red);
+}
+
+.membershipPage main ul,
+.membershipPage main li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-indent: 0;
+}
+
+.membershipPage .Mem_container {
   width: 100%;
-  background: center/cover no-repeat;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.membershipPage .Mem_section {
+  padding: var(--space-section) 0;
+}
+
+.membershipPage .Mem_section_title {
+  margin-bottom: var(--space-2xl);
+  color: var(--primary-color);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.membershipPage .Mem_section_cta {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-2xl);
+}
+
+/* ---------- Banner ---------- */
+
+.membershipPage .Mem_banner {
   position: relative;
-  margin-bottom: 5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: clamp(20rem, 55svh, 34rem);
+  padding: calc(var(--nav-height) + var(--space-xl)) var(--gutter) clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  background: var(--primary-deep) center / cover no-repeat;
 }
 
-.membershipPage_banner_heading {
-  position: absolute;
-  bottom: 3rem;
-  left: 0;
-  right: 0;
+.membershipPage .Mem_banner_heading {
   text-align: center;
 }
 
-.membershipPage_banner_heading h1 {
+.membershipPage .Mem_banner_heading h1 {
   color: var(--white);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 16px rgba(20, 26, 92, 0.45);
 }
 
-.membershipPage_box1 {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  margin-bottom: 5rem;
-  padding: 2rem;
+/* Title over a light part of the banner image (set by useBannerTitleContrast) */
+.membershipPage .Mem_banner_heading.banner-title--on-light h1 {
+  color: var(--primary-color);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.9), 0 0 4px rgba(255, 255, 255, 0.9);
 }
 
-.membershipPage_box1_box1,
-.mebershipPage_box1_box2 {
+/* ---------- Main plan cards ---------- */
+
+.membershipPage .Mem_plans {
+  --plan-gap: clamp(1.25rem, 0.9rem + 1.2vw, 1.75rem);
+  background: var(--background-light);
+}
+
+.membershipPage .Mem_plans_grid {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 2rem;
+  gap: var(--plan-gap);
 }
 
-.membershipPage_box1_card {
-  flex: 1 1 300px;
-  max-width: 350px;
+.membershipPage .Mem_plans_grid > li {
+  display: flex;
+  flex: 0 1 calc((100% - 2 * var(--plan-gap)) / 3);
+  min-width: 0;
+}
+
+.membershipPage .Mem_plan {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  box-shadow: var(--shadow);
-  border-radius: 20px;
-  padding: 1rem;
-  min-height: 450px;
-}
-
-.membershipPage_box1_card_img {
-  height: 200px;
-}
-
-.membershipPage_box1_card_img img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 10px;
-}
-
-.membershipPage_box1_card_content {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.membershipPage_box1_card_content_price {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  height: max-content;
-}
-
-.membershipPage_box1_card_content_price1,
-.membershipPage_box1_card_content_price2,
-.membershipPage_box1_card_content_price_price3 {
-  padding: 0.3rem 0.5rem;
-  border-radius: 20px;
-}
-
-.membershipPage_box1_card_content_price1 {
-  background: #e0f2fe;
-  color: #38bdf8;
-}
-
-.membershipPage_box1_card_content_price2 {
-  background: #dcfce7;
-  color: #16a34a;
-}
-.membershipPage_box1_card_content_price_price3 {
-  background: #fce6dc;
-  color: #a35a16;
-}
-
-.membershipPage_box1_card_content_heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-}
-
-.membershipPage_box1_card_content_heading h1 {
-  color: var(--primary-color);
-}
-
-.membershipPage_box1_card_content_heading img {
-  height: 0.8rem;
-}
-
-.membershipPage_box1_card_content_list li {
-}
-
-.membershipPage_wps,
-.membershipPage_ap {
-  margin-bottom: 5rem;
-  padding: 2rem;
-}
-
-.membershipPage_jp {
-  margin-bottom: 0;
-  padding: 2rem;
-}
-
-.membershipPage_wps_heading,
-.membershipPage_ap_heading,
-.membershipPage_jp_heading {
-  text-align: center;
-  margin-bottom: 2rem;
-}
-
-.membershipPage_wps_heading h1,
-.membershipPage_ap_heading h1,
-.membershipPage_jp_heading h1 {
-  color: var(--primary-color);
-}
-
-.membershipPage_wps_cards,
-.membershipPage_ap_cards,
-.membershipPage_jp_cards {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 2rem;
-}
-
-.membershipPage_wps_cards_card {
-  flex: 1 1 300px;
-  width: 350px;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  box-shadow: var(--shadow);
-  border-radius: 30px;
-  padding: 1.5rem;
-  min-height: 400px;
-}
-
-.membershipPage_ap_cards_card,
-.membershipPage_jp_cards_card {
-  flex: 0 0 350px;
-  width: 350px;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  box-shadow: var(--shadow);
-  border-radius: 30px;
-  padding: 1.5rem;
-  height: 500px;
-}
-
-.membershipPage_jp_cards_card {
-  height: 600px;
-}
-
-.membershipPage_jp_cards_card {
-  position: relative; /* Make the card container relative */
-}
-
-.membershipPage_jp_cards_button {
-  position: absolute;
-  bottom: 20px;
-  right: 20px;
-}
-
-.membershipPage_wps_cards_card_img,
-.membershipPage_ap_cards_img,
-.membershipPage_jp_cards_img {
-  width: 100%;
-  height: 260px;
   overflow: hidden;
-  border-radius: 20px;
+  background: var(--white);
+  border: 1px solid var(--mem-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 2px rgba(20, 26, 92, 0.04);
 }
 
-.membershipPage_wps_cards_card_img img,
-.membershipPage_ap_cards_img img,
-.membershipPage_jp_cards_img img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  border-radius: 20px;
-}
-
-.membershipPage_wps_cards_card_caption {
-  color: #8a8c8e;
-}
-
-.membershipPage_wps_cards_card_name,
-.membershipPage_ap_cards_title h1,
-.membershipPage_jp_cards_title h1 {
-  color: var(--primary-color);
-
-  font-weight: 600;
-}
-
-.membershipPage_wps_cards_card_price {
-  height: 2.2rem;
-}
-
-.membershipPage_wps_cards_card_price,
-.membershipPage_ap_cards_prices,
-.membershipPage_jp_cards_prices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.membershipPage_wps_cards_card_price1,
-.membershipPage_wps_cards_card_price2,
-.membershipPage_wps_cards_card_price3,
-.membershipPage_ap_cards_prices_priceBox,
-.membershipPage_jp_cards_prices_priceBox {
-  border-radius: 20px;
-  padding: 0.5rem 0.7rem;
-}
-
-.membershipPage_wps_cards_card_price1 {
-  background: #ffedd5;
-  color: #fb923c;
-}
-
-.membershipPage_wps_cards_card_price2 {
-  background: #e0f2fe;
-  color: #38bdf8;
-}
-
-.membershipPage_wps_cards_card_price3,
-.membershipPage_ap_cards_prices_priceBox,
-.membershipPage_jp_cards_prices_priceBox {
-  background-color: #dcfce7;
-  color: #16a34a;
-}
-
-.membershipPage_wps_cards_card_button,
-.membershipPage_jp_cards_button {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-.membershipPage_wps_cards_card_button a,
-.membershipPage_jp_cards_button a {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  text-decoration: none;
-}
-
-.membershipPage_wps_cards_card_button a p,
-.membershipPage_jp_cards_button a p {
-  color: var(--primary-color);
-  font-weight: 600;
-}
-
-.membershipPage_wps_cards_card_button h1,
-.membershipPage_jp_cards_button h3 {
-  color: var(--primary-color);
-}
-
-.membershipPage_wps_cards_card_button img,
-.membershipPage_jp_cards_button img {
-  height: 0.8rem;
-}
-
-.membershipPage_wps_button button,
-.membershipPage_Sc_content_list button,
-.membershipPage_SQ_internalBox button,
-.memberShip_junioCamp_internalBox_button button {
+.membershipPage .Mem_plan_img {
   display: block;
   width: 100%;
-  max-width: 300px;
-  margin: 2rem auto 0;
-  padding: 0.5rem;
-  border: none;
-  border-radius: 10px;
-  background-color: var(--primary-color);
-  color: var(--white);
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.membershipPage_wps_button button:hover,
-.membershipPage_Sc_content_list button:hover,
-.membershipPage_SQ_internalBox button:hover,
-.memberShip_junioCamp_internalBox_button button:hover {
-  background-color: #3a43b8;
-}
-
-.membershipPage_jp_cards_list {
-  height: 50%;
-}
-
-.membershipPage_Sc_heading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  margin-bottom: 3vh;
-  color: var(--primary-color);
-}
-
-.membershipPage_Sc {
-  margin-bottom: 0;
-  padding: 6rem;
-}
-
-.membershipPage_Sc_content {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  height: max-content;
-}
-
-.membershipPage_Sc_content_img {
-  flex: 1 1 300px;
-  padding-left: 2rem;
-}
-
-.membershipPage_Sc_content_img img {
-  width: 90%;
-  height: 100%;
-  border-radius: 10px;
-}
-
-.membershipPage_Sc_content_list {
-  flex: 1 1 300px;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  justify-content: space-around;
-}
-
-.membershipPage_Sc_content_list_item {
-  display: flex;
-  align-items: center;
-  text-align: left;
-  gap: 1rem;
-  width: 90%;
-}
-
-.membershipPage_Sc_content_list_item img {
-  width: 3rem;
+  aspect-ratio: 16 / 10;
   height: auto;
+  object-fit: cover;
 }
 
-.membershipPage_Sc_content_list_item p {
+.membershipPage .Mem_plan_body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(1.5rem, 1.2rem + 1vw, 2rem);
 }
 
-.membershipPage_Sc_content_list h1 {
-  font-family: "Caecilia LT Pro", sans-serif;
+.membershipPage .Mem_plan_title {
   color: var(--primary-color);
-  font-weight: 900;
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
-.membershipPage_Sc_content_list button {
-  margin: 0 0 0 0;
+.membershipPage .Mem_plan_pricing {
+  margin-top: var(--space-lg);
 }
 
-.membershipPage_SQ {
-  height: 80vh;
+.membershipPage .Mem_plan_price {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem;
+  color: var(--primary-color);
 }
 
-.memberShip_junioCamp {
-  height: 80vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.membershipPage .Mem_plan_amount {
+  font-size: clamp(1.875rem, 1.65rem + 0.8vw, 2.375rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
-.membershipPage_SQ_internalBox,
-.memberShip_junioCamp_internalBox {
-  width: 100%;
-  max-width: 1200px;
-  height: 50vh;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+.membershipPage .Mem_plan_period {
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+
+.membershipPage .Mem_plan_annual {
+  margin-top: var(--space-sm);
+  color: var(--primary-color);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.membershipPage .Mem_plan_annual strong {
+  color: var(--green-text);
+  font-weight: 700;
+}
+
+.membershipPage .Mem_plan_fee {
+  margin-top: var(--space-2xs);
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+
+.membershipPage .Mem_plan .Mem_features {
+  margin: var(--space-lg) 0 var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--mem-border);
+}
+
+.membershipPage .Mem_plan_button {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: auto;
+  padding: 0.75rem 1.5rem;
+  border-radius: 12px;
+  background: var(--primary-color);
+  color: var(--white);
+  font-size: var(--fs-body);
+  font-weight: 700;
   text-align: center;
-  gap: 2rem;
-  border-radius: 30px;
+  transition: background-color 0.2s var(--ease-out);
 }
 
-.membershipPage_SQ_internalBox {
-  background: center/cover;
-  background-repeat: no-repeat;
-}
-
-.memberShip_junioCamp_internalBox {
-  background-image: url("../assets/Membership/juniorCamp.png");
-  background-position: center;
-  background-size: contain;
-}
-
-.membershipPage_SQ_internalBox h1 {
-  font-family: "Caecilia LT Pro", sans-serif;
-
+.membershipPage .Mem_plan_button:hover {
+  background: var(--primary-hover);
   color: var(--white);
-  font-weight: 900;
-  max-width: 800px;
 }
 
-.membershipPage_event_banner {
-  height: 50vh;
-  margin-bottom: 10vh;
+/* ---------- Feature list (shared) ---------- */
+
+.membershipPage .Mem_features {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.membershipPage .Mem_features li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  color: var(--primary-deep);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.membershipPage .Mem_features_icon {
+  margin-top: 0.15em;
+  color: var(--mem-check);
+}
+
+.membershipPage .Mem_features--compact {
+  gap: 0.5rem;
+}
+
+.membershipPage .Mem_features--compact li {
+  grid-template-columns: 1rem minmax(0, 1fr);
+  gap: 0.5rem;
+  font-size: var(--fs-small);
+}
+
+.membershipPage .Mem_features--compact .Mem_features_icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 0.2em;
+}
+
+.membershipPage .Mem_features--light li {
+  color: var(--white);
+}
+
+.membershipPage .Mem_features--light .Mem_features_icon {
+  color: var(--blue-light);
+}
+
+/* ---------- Other options ---------- */
+
+.membershipPage .Mem_options_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+}
+
+.membershipPage .Mem_options_grid > li {
   display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
-.membershipPage_event_banner_internalBox {
-  height: 60vh;
-  width: 82vw;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
+.membershipPage .Mem_option {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  border-radius: 2rem;
-}
-.membershipPage_event_banner_internalBox_box1 {
-  height: 30%;
   width: 100%;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--mem-border);
+  border-radius: 20px;
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.3s var(--ease-out);
+}
+
+.membershipPage .Mem_option:hover {
+  border-color: rgba(42, 50, 143, 0.35);
+  box-shadow: var(--shadow-card);
+}
+
+.membershipPage .Mem_option_img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  object-fit: cover;
+}
+
+.membershipPage .Mem_option_body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+}
+
+.membershipPage .Mem_option_title {
+  color: var(--primary-color);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+}
+
+.membershipPage .Mem_option_price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  color: var(--primary-color);
+  font-size: var(--fs-lead);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.membershipPage .Mem_option_fee {
+  flex-basis: 100%;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.membershipPage .Mem_option_link,
+.membershipPage .Mem_coach_link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-top: auto;
+  padding-top: var(--space-xs);
+  color: var(--primary-color);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.membershipPage .Mem_option_link::after,
+.membershipPage .Mem_coach_link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.membershipPage .Mem_option_link:focus-visible,
+.membershipPage .Mem_coach_link:focus-visible {
+  outline: none;
+}
+
+.membershipPage .Mem_option_link:focus-visible::after,
+.membershipPage .Mem_coach_link:focus-visible::after {
+  outline: 3px solid var(--primary-color);
+  outline-offset: -3px;
+  border-radius: 20px;
+}
+
+/* ---------- Private lessons ---------- */
+
+.membershipPage .Mem_coaches {
+  background: var(--background-light);
+}
+
+.membershipPage .Mem_coaches_grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+}
+
+.membershipPage .Mem_coaches_grid > li {
+  display: flex;
+  flex: 1 1 13rem;
+  max-width: 18rem;
+}
+
+.membershipPage .Mem_coach {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-around;
-  align-items: center;
+  width: 100%;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--mem-border);
+  border-radius: 20px;
+  transition: box-shadow 0.3s var(--ease-out), border-color 0.2s var(--ease-out);
 }
 
-.membershipPage_event_banner_internalBox_box1 h1 {
-  color: var(--white);
+.membershipPage .Mem_coach:hover {
+  border-color: rgba(42, 50, 143, 0.35);
+  box-shadow: var(--shadow-card);
 }
 
-.membershipPage_event_banner_internalBox_box1 h3 {
-  color: var(--white);
-  font-weight: 400;
+.membershipPage .Mem_coach_media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--blue-light);
 }
 
-.membershipPage_event_banner_internalBox_box1 button {
-  padding: 0.8rem;
-  border: none;
-  border-radius: 5px;
-  background-color: var(--primary-color);
-  color: var(--white);
-
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.membershipPage_event_banner_internalBox_box2 {
-  height: 70%;
-  width: 95%;
-  display: flex;
-}
-
-.membershipPage_event_banner_internalBox_box2_box1 {
+.membershipPage .Mem_coach_media img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
   height: 100%;
-  width: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.membershipPage .Mem_coach_body {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  justify-content: space-around;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
 }
 
-.membershipPage_event_banner_internalBox_box2_box2 {
-  height: 100%;
-  width: 50%;
+.membershipPage .Mem_coach_caption {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.membershipPage .Mem_coach_name {
+  color: var(--primary-color);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+}
+
+.membershipPage .Mem_coach_prices {
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
-.membershipPage_event_banner_internalBox_box2_box1_card {
-  background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  width: max-content;
-  height: max-content;
-  padding: 1rem;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+.membershipPage .Mem_coach_prices span {
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--blue-light);
+  color: var(--blue-text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Summer camp ---------- */
+
+.membershipPage .Mem_camp_layout {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.membershipPage .Mem_camp_img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+
+.membershipPage .Mem_camp_content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.membershipPage .Mem_camp_features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-md);
+  flex-basis: 100%;
+}
+
+.membershipPage .Mem_camp_features li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.membershipPage .Mem_camp_features img {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.membershipPage .Mem_camp_features p {
+  color: var(--primary-deep);
+}
+
+.membershipPage .Mem_camp_sub {
+  color: var(--primary-color);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Event banner & call to action ---------- */
+
+.membershipPage .Mem_event,
+.membershipPage .Mem_cta {
+  padding-top: 0;
+}
+
+.membershipPage .Mem_event_box,
+.membershipPage .Mem_cta_box {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--primary-deep) center / cover no-repeat;
   color: var(--white);
 }
 
-.membershipPage_event_banner_internalBox_box2_box2_list {
-  width: max-content;
+.membershipPage .Mem_event_box::before,
+.membershipPage .Mem_cta_box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(20, 26, 92, 0.7);
+}
+
+.membershipPage .Mem_event_box {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xl);
+  padding: clamp(2rem, 1rem + 4vw, 4rem);
+}
+
+.membershipPage .Mem_event_head {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 10px;
-  gap: 0.7rem;
-  padding: 0.5rem;
-  height: max-content;
+  gap: var(--space-md);
 }
 
-.membershipPage_event_banner_internalBox_box2_box2_list {
+.membershipPage .Mem_event_head h2,
+.membershipPage .Mem_cta_box h2 {
   color: var(--white);
-  font-family: "Caecilia LT Pro", sans-serif;
+  font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.2;
 }
 
-.membershipPage_event_banner_internalBox_box2_box2_list_item {
+.membershipPage .Mem_event_sub {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--fs-lead);
+}
+
+.membershipPage .Mem_event_chips {
   display: flex;
-  gap: 0.5rem;
-  justify-content: center;
-  color: var(--white);
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
-@media screen and (max-width: 480px) {
-  .membershipPage_event_banner_internalBox {
-    height: max-content;
-    width: 95%;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    border-radius: 1rem;
+.membershipPage .Mem_event_chips li {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.membershipPage .Mem_event_head .btn {
+  margin-top: var(--space-xs);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.membershipPage .Mem_event_contact {
+  color: var(--white);
+  font-weight: 700;
+}
+
+.membershipPage .Mem_event_panel {
+  padding: var(--space-lg);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.membershipPage .Mem_event_panel h3 {
+  margin-bottom: var(--space-md);
+  color: var(--white);
+  font-size: var(--fs-h3);
+}
+
+.membershipPage .Mem_cta_box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xl);
+  min-height: clamp(16rem, 12rem + 12vw, 24rem);
+  padding: var(--space-2xl) var(--gutter);
+  text-align: center;
+}
+
+.membershipPage .Mem_cta_box h2 {
+  max-width: 26ch;
+}
+
+.membershipPage .Mem_event_box :focus-visible,
+.membershipPage .Mem_cta_box :focus-visible {
+  outline-color: var(--white);
+}
+
+/* ---------- Error state ---------- */
+
+.membershipPage .Mem_state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  min-height: 70svh;
+  padding: calc(var(--nav-height) + var(--space-xl)) var(--gutter) var(--space-xl);
+  text-align: center;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1023px) {
+  .membershipPage .Mem_plans_grid > li {
+    flex-basis: calc((100% - var(--plan-gap)) / 2);
+  }
+}
+
+@media (max-width: 900px) {
+  .membershipPage .Mem_event_box {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 639px) {
+  .membershipPage .Mem_plans_grid > li {
+    flex-basis: 100%;
   }
 
-  .membershipPage_Sc {
-    margin-bottom: 5vh;
-  }
-  .membershipPage_event_banner_internalBox_box1 {
-    height: 30%;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 1rem;
+  .membershipPage .Mem_coaches_grid > li {
+    max-width: none;
   }
 
-  .membershipPage_event_banner_internalBox_box1 button {
-    padding: 0.5rem;
-    border: none;
-    border-radius: 5px;
-    background-color: var(--primary-color);
-    color: var(--white);
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-    margin-top: 0.7rem;
-  }
-  .membershipPage_event_banner_internalBox_box2 {
-    height: 70%;
-    width: 95%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-  }
-  .membershipPage_wps_cards_card_button img,
-  .membershipPage_jp_cards_button img {
-    height: 0.6rem;
-  }
-  .membershipPage_event_banner_internalBox_box2_box1 {
-    height: 100%;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .membershipPage_event_banner_internalBox_box2_box1_card {
-    background: rgba(255, 255, 255, 0.3);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    width: 80%;
-    text-align: center;
-    height: max-content;
-    padding: 0.5rem;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    color: var(--white);
-  }
-
-  .membershipPage_banner {
-    min-height: 40vh;
-    width: 100%;
-    background: center/cover no-repeat;
-    position: relative;
-    margin-bottom: 5rem;
-  }
-  .membershipPage_event_banner {
-    height: 100vh;
-    margin-bottom: 5vh;
-    margin-top: 5vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .membershipPage_event_banner_internalBox_box2_box2 {
-    height: 100%;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 1rem;
-  }
-
-  .membershipPage_banner_heading h1,
-  .membershipPage_SQ_internalBox h1 {
-  }
-
-  .membershipPage_wps_cards_card_price {
-    height: max-content;
-  }
-
-  .membershipPage_box1_card_content_price,
-  .membershipPage_wps_cards_card_price,
-  .membershipPage_ap_cards_prices,
-  .membershipPage_jp_cards_prices {
-    flex-direction: column;
-  }
-  .membershipPage_box1_card_content_price1,
-  .membershipPage_box1_card_content_price2,
-  .membershipPage_box1_card_content_price_price3 {
-    padding: 0.5rem 1rem;
-    border-radius: 20px;
-    text-align: center;
-  }
-  .membershipPage_wps_cards_card_price1,
-  .membershipPage_wps_cards_card_price2,
-  .membershipPage_wps_cards_card_price3,
-  .membershipPage_ap_cards_prices_priceBox,
-  .membershipPage_jp_cards_prices_priceBox {
-    border-radius: 20px;
-    padding: 0.5rem 0.7rem;
-    text-align: center;
-  }
-  .membershipPage_Sc_content_list {
-    flex: 1 1 300px;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    justify-content: space-around;
-    align-items: center;
-  }
-  .membershipPage_Sc_content_list h2 {
-    text-align: center;
-  }
-  .memberShip_junioCamp_internalBox_button {
-    display: none;
-  }
-  .membershipPage_SQ_internalBox,
-  .memberShip_junioCamp_internalBox {
-    width: 90%;
-    max-width: 1200px;
-    height: 100%;
-    background-size: cover;
-    background-position: left;
-    background-repeat: no-repeat;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    gap: 2rem;
-    border-radius: 30px;
-  }
-
-  .memberShip_junioCamp {
-    height: 25vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 3rem;
-    gap: 1rem;
-  }
-
-  .memberShip_junioCamp_internalBox_button1 {
-    display: block;
-  }
-  .memberShip_junioCamp_internalBox_button1 button {
-    display: block;
-    width: 100%;
-    max-width: 300px;
-    margin: 2rem auto 0;
-    padding: 0.8rem;
-    border: none;
-    border-radius: 10px;
-    background-color: var(--primary-color);
-    color: var(--white);
-
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-  }
-  .membershipPage_ap_cards_card {
-    flex: 1 1 300px;
-    width: 350px;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    box-shadow: var(--shadow);
-    border-radius: 30px;
-    padding: 1.5rem;
-    min-height: 400px;
-  }
-  .membershipPage_jp_cards_card {
-    min-height: 450px;
-  }
-  .membershipPage_Sc {
-    padding: 0;
+  .membershipPage .Mem_section_title {
+    margin-bottom: var(--space-xl);
   }
 }

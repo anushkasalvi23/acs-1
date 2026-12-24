@@ -1,113 +1,184 @@
-import React, { useState, useEffect, useRef, Suspense } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import client, { urlFor } from '../sanity/sanityClient';
 import Loading from '../components/Loading';
-import '../css/Gallery.css';
+import GalleryCarousel from '../components/GalleryCarousel';
+import client from '../sanity/sanityClient';
 import useBannerTitleContrast from '../hooks/useBannerTitleContrast';
+import { cleanText, imageUrl } from '../utils/content';
+import '../css/Gallery.css';
 
-import ReactAudioPlayer from 'react-audio-player';
-import { buildFileUrl } from '@sanity/asset-utils';
+const QUERY = `*[_type == "galleryPage"][0]{
+  bannerHeading, bannerImage, gallerySectionVisibility,
+  gallery[]{ _key, galleryHeading, cardVisibility, galleryImage }
+}`;
 
 const Gallery = () => {
     const [pageData, setPageData] = useState(null);
-    const [selectedTab, setSelectedTab] = useState("");
+    const [error, setError] = useState(false);
+    const [selectedKey, setSelectedKey] = useState(null);
+    const tabRefs = useRef({});
     const bannerRef = useRef(null);
     const bannerTitleRef = useRef(null);
-    const isBannerLight = useBannerTitleContrast(bannerRef, bannerTitleRef, pageData?.bannerImage ? urlFor(pageData.bannerImage).url() : null);
 
+    const bannerUrl = imageUrl(pageData?.bannerImage, 1920);
+    const isBannerLight = useBannerTitleContrast(bannerRef, bannerTitleRef, bannerUrl);
 
-    const makeUrl = (filename) => {
-        const regex = /^file-([a-f0-9]{40})-([a-z0-9]+)$/i;
-        const match = filename.match(regex);
-        if (match) {
-            const id = match[1];
-            const extension = match[2];
-            return `https://cdn.sanity.io/files/jb3wm2g5/production/${id}.${extension}`;
-        } else {
-            return null;
+    const load = useCallback(async () => {
+        try {
+            const result = await client.fetch(QUERY);
+            if (!result) throw new Error('Gallery content not found');
+            setPageData(result);
+            setError(false);
+        } catch (err) {
+            console.error('Could not load the gallery page:', err);
+            setError(true);
         }
-    }
-
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const result = await client.fetch('*[_type == "galleryPage"][0]');
-                setSelectedTab(result.gallery[0].galleryHeading)
-                setPageData(result);
-
-            } catch (error) {
-                console.error('Error fetching data from Sanity:', error);
-            }
-        };
-
-        fetchData();
-        const subscription = client.listen('*[_type == "galleryPage"]').subscribe((update) => {
-            if (update.result) {
-                setPageData(update.result);
-            }
-        });
-        return () => subscription.unsubscribe();
     }, []);
 
+    useEffect(() => {
+        load();
+        const subscription = client.listen('*[_type == "galleryPage"]').subscribe({
+            next: (event) => {
+                if (event.type === 'mutation') load();
+            },
+            error: (err) => console.error('Gallery live updates stopped:', err),
+        });
+        return () => subscription.unsubscribe();
+    }, [load]);
 
-
-
+    if (error && !pageData) {
+        return (
+            <div className="galleryPage">
+                <Navbar />
+                <div className="Gal_state" role="alert">
+                    <p>We couldn’t load the gallery. Check your connection and try again.</p>
+                    <button type="button" className="btn btn--primary" onClick={load}>
+                        Try again
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     if (!pageData) return <Loading />;
 
-    return (
-        <div className='galleryPage'>
-            <div className="galleryPage_banner" ref={bannerRef} style={{ backgroundImage: `url(${urlFor(pageData.bannerImage).url()})` }}>
-                <Navbar />
-                <div ref={bannerTitleRef} className={`galleryPage_banner_heading ${isBannerLight ? 'banner-title--on-light' : ''}`}>
-                    <h1>{pageData.bannerHeading.toUpperCase()}</h1>
-                </div>
-            </div>
-            {
-                pageData.gallerySectionVisibility &&
-                <div className="galleryPage_gallery">
-                    <div className="galleryPage_gallery_nav">
+    // Albums switched off, or with no photos, are skipped
+    const albums = (pageData.gallery || [])
+        .filter((album) => album.cardVisibility !== false)
+        .map((album, i) => ({
+            key: album._key || String(i),
+            title: cleanText(album.galleryHeading) || `Album ${i + 1}`,
+            images: (album.galleryImage || []).filter((image) => image?.asset),
+        }))
+        .filter((album) => album.images.length > 0);
 
-                        {pageData?.gallery?.filter(card => card.cardVisibility !== false).map((item, index) => (
-                            <p
-                                key={index}
-                                onClick={() => setSelectedTab(item.galleryHeading)}
-                                className={selectedTab === item.galleryHeading ? 'active' : ''}
-                            >
-                                {item.galleryHeading}
-                            </p>
-                        ))}
-                    </div>
-                    <Suspense fallback={<h1>Loading...</h1>}>
-                        <div className="galleryPage_gallery_images">
-                            {selectedTab === "All" ? (
-                                <div className='galleryPage_gallery_images_gallery'>
-                                    {pageData?.gallery?.filter(card => card.cardVisibility !== false).map((item, index) => (
-                                        <div key={index}>
-                                            {item.galleryImage.map((image, imgIndex) => (
-                                                <img key={imgIndex} src={urlFor(image).url()} alt="" />
-                                            ))}
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <div className='galleryPage_gallery_images_gallery'>
-                                    {pageData.gallery
-                                        .filter(item => item.galleryHeading === selectedTab)
-                                        .map((item, index) => (
-                                            <div key={index}>
-                                                {item.galleryImage.map((image, imgIndex) => (
-                                                    <img key={imgIndex} src={urlFor(image).url()} alt="" />
-                                                ))}
-                                            </div>
-                                        ))}
+    const showGallery = pageData.gallerySectionVisibility && albums.length > 0;
+    const activeAlbum = albums.find((a) => a.key === selectedKey) || albums[0];
+
+    const selectAlbum = (key, focus = false) => {
+        setSelectedKey(key);
+        if (focus) tabRefs.current[key]?.focus();
+        tabRefs.current[key]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    };
+
+    const onTabKeyDown = (event) => {
+        const index = albums.findIndex((a) => a.key === activeAlbum.key);
+        let next = null;
+        if (event.key === 'ArrowRight') next = albums[(index + 1) % albums.length];
+        if (event.key === 'ArrowLeft') next = albums[(index - 1 + albums.length) % albums.length];
+        if (event.key === 'Home') next = albums[0];
+        if (event.key === 'End') next = albums[albums.length - 1];
+        if (next) {
+            event.preventDefault();
+            selectAlbum(next.key, true);
+        }
+    };
+
+    const showTabs = albums.length > 1;
+
+    return (
+        <div className="galleryPage">
+            <header
+                className="Gal_banner"
+                ref={bannerRef}
+                style={bannerUrl ? { backgroundImage: `url(${bannerUrl})` } : undefined}
+            >
+                <Navbar />
+                <div
+                    ref={bannerTitleRef}
+                    className={`Gal_banner_heading ${isBannerLight ? 'banner-title--on-light' : ''}`}
+                >
+                    <h1>{cleanText(pageData.bannerHeading) || 'Gallery'}</h1>
+                </div>
+            </header>
+
+            <main>
+                {showGallery ? (
+                    <section className="Gal_section" aria-labelledby="gal-album-heading">
+                        <div className="Gal_container">
+                            {showTabs && (
+                                <div className="Gal_tabs_wrap">
+                                    <div className="Gal_tabs" role="tablist" aria-label="Photo albums">
+                                        {albums.map((album) => {
+                                            const selected = album.key === activeAlbum.key;
+                                            return (
+                                                <button
+                                                    key={album.key}
+                                                    ref={(el) => {
+                                                        tabRefs.current[album.key] = el;
+                                                    }}
+                                                    type="button"
+                                                    role="tab"
+                                                    id={`gal-tab-${album.key}`}
+                                                    aria-selected={selected}
+                                                    aria-controls="gal-panel"
+                                                    tabIndex={selected ? 0 : -1}
+                                                    className={`Gal_tab${selected ? ' is-selected' : ''}`}
+                                                    onClick={() => selectAlbum(album.key)}
+                                                    onKeyDown={onTabKeyDown}
+                                                >
+                                                    {album.title}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
                             )}
+
                         </div>
-                    </Suspense>
-                </div>
-            }
+
+                        <div
+                            id="gal-panel"
+                            role={showTabs ? 'tabpanel' : undefined}
+                            aria-labelledby={showTabs ? `gal-tab-${activeAlbum.key}` : undefined}
+                            className="Gal_panel"
+                        >
+                            <div className="Gal_container Gal_album_head">
+                                <h2 id="gal-album-heading">{activeAlbum.title}</h2>
+                                <p>
+                                    {activeAlbum.images.length} photo{activeAlbum.images.length === 1 ? '' : 's'}
+                                </p>
+                            </div>
+
+                            <GalleryCarousel
+                                key={activeAlbum.key}
+                                images={activeAlbum.images}
+                                label={activeAlbum.title}
+                            />
+                        </div>
+                    </section>
+                ) : (
+                    <section className="Gal_section" aria-labelledby="gal-empty-heading">
+                        <div className="Gal_container">
+                            <div className="Gal_empty">
+                                <h2 id="gal-empty-heading">New photos are on their way.</h2>
+                                <p>Check back soon for pictures from the club.</p>
+                            </div>
+                        </div>
+                    </section>
+                )}
+            </main>
 
             <Footer />
         </div>

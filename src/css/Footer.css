@@ -1,228 +1,262 @@
 .Footer {
-  display: flex;
-  flex-direction: column;
-  min-height: 50vh;
   width: 100%;
+  padding: var(--space-section) 0 var(--space-xl);
+  background: var(--white);
 }
 
-.Footer_box1,
-.Footer_box2 {
+.Footer ul,
+.Footer li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-indent: 0;
+}
+
+.Footer_container {
   width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
 }
 
-.Footer_box1 {
-  flex: 3;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-
-.Footer_box2 {
-  flex: 2;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  margin-top: 2rem;
-  text-align: center;
-}
+/* ---------- Subscribe banner ---------- */
 
 .Footer_subscribe {
-  width: 80%;
   display: flex;
   flex-direction: column;
-  height: 70%;
-  gap: 1.1rem;
+  align-items: flex-start;
+  gap: var(--space-md);
+  min-height: 11rem;
+  justify-content: center;
+  padding: var(--space-xl) clamp(1.25rem, 0.5rem + 3vw, 2.5rem);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(90deg, rgba(241, 245, 249, 0.96) 0%, rgba(241, 245, 249, 0.85) 38%, rgba(241, 245, 249, 0) 62%),
+    url("../assets/Footer/Subscribe.png") right center / cover no-repeat,
+    var(--background-light);
 }
 
-.Footer_subscribe_banner {
+.Footer_subscribe h2 {
+  color: var(--primary-color);
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 700;
+  max-width: 26ch;
+}
+
+.Footer_subscribe_form {
   display: flex;
-  flex-direction: column;
-  text-align: left;
-  padding: 2rem;
-  gap: 1rem;
-  background: url("../assets/Footer/Subscribe.png") center/cover no-repeat;
-  height: 70%;
-  border-radius: 20px;
-}
-
-.Footer_subscribe_banner h1 {
-  color: #2a328f;
-}
-
-.Footer_subscribe_banner_form {
-  position: relative;
-  display: inline-block;
+  align-items: center;
+  gap: var(--space-xs);
   width: 100%;
-  max-width: 400px;
+  max-width: 28rem;
+  padding: 4px;
+  background: var(--white);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 1px 3px rgba(20, 26, 92, 0.12);
 }
 
-.Footer_subscribe_banner_form input {
-  width: 100%;
-  padding: 0.8em;
-  height: 2.5em;
+.Footer_subscribe_form:focus-within {
+  box-shadow: 0 0 0 3px rgba(42, 50, 143, 0.35);
+}
+
+.Footer_subscribe_form input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 var(--space-md);
   border: none;
-  border-radius: 20px;
-  font-family: "Caecilia LT Pro", sans-serif;
-  font-weight: 300;
-  font-size: clamp(0.5rem, 1rem, 1.5rem);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--primary-deep);
+  font-size: var(--fs-body);
 }
 
-.Footer_subscribe_banner_form button {
-  position: absolute;
-  top: 0.25em;
-  right: 0.25em;
-  width: 40%;
-  height: calc(100% - 0.5em);
-  border: none;
-  border-radius: 100vw;
-  background-color: #2a328f;
-  color: #fff;
-  font-weight: 300;
-  font-size: clamp(0.5rem, 1rem, 1.5rem);
-  cursor: pointer;
+.Footer_subscribe_form input::placeholder {
+  color: #6b6f8f;
 }
 
-.Footer_subscribe_banner_nav {
+.Footer_subscribe_form input:focus {
+  outline: none;
+}
+
+.Footer_subscribe_form .btn {
+  flex-shrink: 0;
+}
+
+.Footer_subscribe_status {
+  min-height: 1.5em;
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.Footer_subscribe_status--success {
+  color: var(--green-text);
+}
+
+.Footer_subscribe_status--error {
+  color: #b42318;
+}
+
+/* ---------- Link row ---------- */
+
+.Footer_nav {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  padding: 1.1rem;
-  width: 100%;
+  gap: var(--space-lg);
+  padding: var(--space-xl) 0;
+  border-bottom: 1px solid var(--background-light);
 }
 
-.Footer_subscribe_banner_nav_navigation {
+.Footer_nav_links {
   display: flex;
   flex-wrap: wrap;
-  width: 100%;
-  max-width: 600px;
-  justify-content: space-between;
-  padding: 0.5rem;
+  gap: var(--space-2xs) var(--space-lg);
+}
+
+.Footer_nav_links a {
+  display: inline-flex;
   align-items: center;
+  min-height: 44px;
+  color: var(--primary-deep);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
 }
 
-.Footer_subscribe_banner_nav_navigation a {
-  text-decoration: none;
-  color: black;
-  cursor: pointer;
-  margin: 0.25em 0;
+.Footer_nav_links a:hover {
+  color: var(--primary-color);
+  text-decoration-color: currentColor;
 }
 
-.Footer_subscribe_banner_nav_socials {
-  width: 100%;
-  max-width: 150px;
+.Footer_nav_socials {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-top: 1rem;
+  gap: var(--space-xs);
 }
 
-.Footer_subscribe_banner_nav_socials img {
-  height: 1.5rem;
+.Footer_nav_socials a,
+.Footer_nav_socials_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+}
+
+.Footer_nav_socials a:hover {
+  background: var(--background-light);
+}
+
+.Footer_nav_socials img {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+/* ---------- Bottom row ---------- */
+
+.Footer_bottom {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-md);
+  padding-top: var(--space-lg);
+}
+
+.Footer_bottom_copy,
+.Footer_bottom_legal li {
+  color: var(--primary-deep);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.Footer_bottom_logo {
+  display: inline-flex;
+  border-radius: var(--radius-sm);
+}
+
+.Footer_bottom_logo img {
+  display: block;
   width: auto;
-  cursor: pointer;
+  height: 48px;
 }
 
-.Footer_box2_box1,
-.Footer_box2_box3 {
-  color: black;
-  font-family: "Caecilia LT Pro", sans-serif;
-  font-size: clamp(0.5rem, 1rem, 1.5rem);
-}
-
-.Footer_box2_box2 img {
-  height: 3rem;
-  width: auto;
-}
-
-.Footer_box2_box3 {
+.Footer_bottom_legal {
   display: flex;
-  justify-content: space-between;
-  gap: 2rem;
+  justify-content: flex-end;
+  gap: var(--space-lg);
 }
 
-.Footer_box2_innerBox {
-  display: flex;
-  width: 60%;
-  justify-content: space-around;
-  align-items: center;
+/* ---------- Tablet ---------- */
+
+@media (max-width: 900px) {
+  .Footer_bottom {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .Footer_bottom_logo {
+    order: -1;
+  }
+
+  .Footer_bottom_legal {
+    justify-content: center;
+  }
 }
 
-@media screen and (max-width: 480px) {
+/* ---------- Mobile ---------- */
+
+@media (max-width: 600px) {
   .Footer_subscribe {
-    width: 90%;
-    display: flex;
-    flex-direction: column;
-    height: 70%;
-    gap: 1.1rem;
+    background:
+      linear-gradient(180deg, rgba(241, 245, 249, 0.97) 0%, rgba(241, 245, 249, 0.92) 100%),
+      url("../assets/Footer/Subscribe.png") right center / cover no-repeat,
+      var(--background-light);
   }
 
-  .Footer_subscribe_banner_form {
-    width: 100%;
+  .Footer_subscribe_form {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
-  .Footer_box2 {
+  .Footer_subscribe_form:focus-within {
+    box-shadow: none;
+  }
+
+  .Footer_subscribe_form input {
+    flex: none;
+    background: var(--white);
+    box-shadow: 0 1px 3px rgba(20, 26, 92, 0.12);
+  }
+
+  .Footer_subscribe_form input:focus-visible {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+
+  .Footer_nav {
     flex-direction: column;
+    align-items: flex-start;
   }
-  .Footer_subscribe_banner h1 {
-    color: #2a328f;
-  }
-  .Footer_subscribe_banner_form input {
+
+  .Footer_nav_links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     width: 100%;
-    padding: 0.8em;
-    height: 2.5em;
-    border: none;
-    border-radius: 17px;
-    font-family: "Caecilia LT Pro", sans-serif;
-    font-weight: 300;
-    font-size: clamp(0.5rem, 0.8rem, 1.5rem);
+    column-gap: var(--space-md);
   }
-  .Footer_subscribe_banner_form button {
-    position: absolute;
-    top: 0.25em;
-    right: 0.25em;
-    width: 40%;
-    height: calc(100% - 0.5em);
-    border: none;
-    border-radius: 60vw;
-    background-color: #2a328f;
-    color: #fff;
-    font-weight: 300;
-    font-size: clamp(0.5rem, 0.7rem, 1rem);
-    cursor: pointer;
-  }
-  .Footer_subscribe_banner_nav {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    width: 100vw;
-    max-width: 99.99%;
-  }
-  .Footer_subscribe_banner_nav_navigation {
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-    justify-content: space-between;
-    width: 50%;
-    max-width: none;
-    align-items: start;
-  }
-  .Footer_subscribe_banner_nav_socials {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 11vh;
-    align-items: end;
-    width: 50%;
-    gap: 1rem;
-  }
-  .Footer_box2_innerBox {
-    display: flex;
-    width: 60%;
-    justify-content: space-between;
-    align-items: center;
-    flex-direction: column;
-    gap: 2rem;
+
+  .Footer_nav_socials {
+    margin-left: -10px;
   }
 }
