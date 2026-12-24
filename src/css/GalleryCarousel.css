@@ -1,0 +1,304 @@
+/* =========================================================================
+   Cover-flow photo carousel + full-screen viewer (GalleryCarousel.jsx)
+   Each slide is placed from two custom properties set inline:
+   --offset (signed position from the active slide) and --distance (|offset|).
+   ========================================================================= */
+
+.Carousel {
+  --card-w: clamp(15rem, 11rem + 18vw, 25rem);
+  --card-h: calc(var(--card-w) * 1.25);
+  --ease-flow: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow-x: clip;
+  padding: var(--space-md) 0;
+}
+
+.Carousel_stage {
+  position: relative;
+  height: calc(var(--card-h) + 3rem);
+  touch-action: pan-y; /* horizontal swipes go to the carousel, vertical scrolls the page */
+  user-select: none;
+  outline: none;
+}
+
+.Carousel_stage:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 4px;
+  border-radius: var(--radius-lg);
+}
+
+.Carousel_slide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--card-w);
+  height: var(--card-h);
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--surface-muted);
+  box-shadow: 0 24px 48px -18px rgba(20, 26, 92, 0.45), 0 4px 12px rgba(20, 26, 92, 0.12);
+  cursor: pointer;
+  /* Neighbours step out and shrink: ±1 sits ~62% of a card away at 82%, ±2 ~108% at 64% */
+  transform:
+    translate(-50%, -50%)
+    translateX(calc(var(--offset) * var(--card-w) * (0.7 - 0.08 * var(--distance))))
+    scale(calc(1 - 0.18 * var(--distance)));
+  transition:
+    transform 0.7s var(--ease-flow),
+    opacity 0.5s var(--ease-flow);
+  will-change: transform;
+}
+
+/* Soft navy veil that deepens with distance, so the centre photo leads */
+.Carousel_slide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--primary-deep);
+  opacity: calc(var(--distance) * 0.14);
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease-flow);
+}
+
+.Carousel_slide.is-active {
+  cursor: zoom-in;
+}
+
+.Carousel_slide[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.Carousel_slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.Carousel_expand {
+  position: absolute;
+  z-index: 20;
+  top: calc(50% + var(--card-h) / 2 - 3.75rem);
+  left: calc(50% + var(--card-w) / 2 - 3.75rem);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--primary-deep);
+  box-shadow: 0 4px 14px rgba(20, 26, 92, 0.25);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-flow), background-color 0.25s var(--ease-flow);
+}
+
+.Carousel_expand:hover {
+  background: var(--white);
+  transform: scale(1.08);
+}
+
+.Carousel_expand svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* ---------- Arrows + counter ---------- */
+
+.Carousel_controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-lg);
+  margin-top: var(--space-md);
+}
+
+.Carousel_arrow {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1.5px solid rgba(42, 50, 143, 0.35);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--primary-color);
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease-flow), color 0.25s var(--ease-flow), border-color 0.25s var(--ease-flow);
+}
+
+.Carousel_arrow:hover {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: var(--white);
+}
+
+.Carousel_arrow svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.Carousel_count {
+  min-width: 4.5rem;
+  color: var(--primary-color);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* ---------- Full-screen viewer ---------- */
+
+.Viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: rgba(10, 13, 46, 0.95);
+  color: var(--white);
+  animation: viewer-in 0.3s var(--ease-out, ease-out);
+}
+
+.Viewer::backdrop {
+  background: transparent;
+}
+
+.Viewer_bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--gutter);
+}
+
+.Viewer_count {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.Viewer_stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 4.5rem clamp(1rem, 6vw, 6rem);
+  touch-action: pan-y;
+}
+
+.Viewer_stage img {
+  max-width: 100%;
+  /* A grid item's 100% height isn't resolved, so size from the viewport */
+  max-height: calc(100dvh - 9rem);
+  border-radius: var(--radius-md);
+  object-fit: contain;
+  animation: viewer-photo 0.35s var(--ease-out, ease-out);
+  user-select: none;
+}
+
+.Viewer_btn {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--white);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.Viewer_btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.Viewer_btn:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 2px;
+}
+
+.Viewer_btn svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.Viewer_nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.Viewer_nav--prev {
+  left: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.Viewer_nav--next {
+  right: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes viewer-photo {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 639px) {
+  .Carousel {
+    --card-w: 64vw;
+  }
+
+  .Viewer_nav {
+    top: auto;
+    bottom: var(--space-md);
+    transform: none;
+  }
+
+  .Viewer_nav--prev {
+    left: calc(50% - 3.5rem);
+  }
+
+  .Viewer_nav--next {
+    right: calc(50% - 3.5rem);
+  }
+
+  .Viewer_stage {
+    padding: 4.5rem 0.75rem 5.5rem;
+  }
+
+  .Viewer_stage img {
+    max-height: calc(100dvh - 10rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Carousel_slide,
+  .Carousel_slide::after,
+  .Viewer,
+  .Viewer_stage img {
+    transition: none;
+    animation: none;
+  }
+}
