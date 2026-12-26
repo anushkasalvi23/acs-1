@@ -81,7 +81,7 @@
 .HomePage .Home_intro {
   max-width: calc(var(--container) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: var(--space-section) var(--gutter);
+  padding: var(--space-section) var(--gutter) var(--space-2xl);
   text-align: center;
 }
 
@@ -152,15 +152,35 @@
 /* ---------- Our strength ---------- */
 
 .HomePage .Home_strength {
+  padding-top: var(--space-2xl);
   background-color: var(--background-light);
+}
+
+/* same type and measure as the intro paragraph above it */
+.HomePage .Home_strength .Home_section_head {
+  max-width: calc(var(--container) + 2 * var(--gutter));
+}
+
+.HomePage .Home_strength .Home_section_text {
+  max-width: 62ch;
+  margin-inline: auto;
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+/* wider than the text container so the faces in the collage stay legible */
+.HomePage .Home_strength_media {
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 0 var(--space-md);
 }
 
 .HomePage .Home_strength_photo img {
   display: block;
   width: 100%;
   height: auto;
-  /* the photo ships with a white mat; multiply melts it into the section tint */
-  mix-blend-mode: multiply;
+  border-radius: var(--radius-md);
 }
 
 /* ---------- Memberships ---------- */
@@ -545,6 +565,14 @@
 
   .HomePage .Home_section_head {
     margin-bottom: var(--space-xl);
+  }
+
+  .HomePage .Home_strength_media {
+    padding: 0;
+  }
+
+  .HomePage .Home_strength_photo img {
+    border-radius: 0;
   }
 
   .HomePage .Home_podcast_featured {

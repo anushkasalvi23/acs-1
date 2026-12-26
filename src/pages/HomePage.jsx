@@ -205,14 +205,14 @@ const HomePage = () => {
                                 <p className="Home_section_text">{ourStrengthDescription}</p>
                             )}
                         </div>
-                        <div className="Home_container">
+                        <div className="Home_strength_media">
                             <picture className="Home_strength_photo">
                                 <source srcSet="/comunity-photo.avif" type="image/avif" />
                                 <img
                                     src="/comunity-photo.jpg"
                                     alt="A collage of ACS members, juniors and coaches at events and on court"
-                                    width="1341"
-                                    height="460"
+                                    width="1314"
+                                    height="451"
                                     loading="lazy"
                                     decoding="async"
                                 />
