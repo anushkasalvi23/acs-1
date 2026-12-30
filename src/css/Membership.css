@@ -67,7 +67,7 @@
 
 .membershipPage .Mem_banner_heading h1 {
   color: var(--white);
-  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  font-size: var(--fs-page-title);
   font-weight: 800;
   letter-spacing: -0.02em;
   text-shadow: 0 2px 16px rgba(20, 26, 92, 0.45);
@@ -91,6 +91,8 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--plan-gap);
+  max-width: 64rem;
+  margin: 0 auto;
 }
 
 .membershipPage .Mem_plans_grid > li {
@@ -113,9 +115,10 @@
 .membershipPage .Mem_plan_img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   height: auto;
   object-fit: cover;
+  object-position: center 60%;
 }
 
 .membershipPage .Mem_plan_body {
@@ -127,7 +130,7 @@
 
 .membershipPage .Mem_plan_title {
   color: var(--primary-color);
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -145,7 +148,7 @@
 }
 
 .membershipPage .Mem_plan_amount {
-  font-size: clamp(1.875rem, 1.65rem + 0.8vw, 2.375rem);
+  font-size: clamp(1.625rem, 1.5rem + 0.5vw, 1.875rem);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -282,7 +285,7 @@
 .membershipPage .Mem_option_img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 2 / 1;
   height: auto;
   object-fit: cover;
 }
@@ -537,7 +540,7 @@
 .membershipPage .Mem_event_head h2,
 .membershipPage .Mem_cta_box h2 {
   color: var(--white);
-  font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.25rem);
+  font-size: var(--fs-h2);
   font-weight: 800;
   line-height: 1.2;
 }

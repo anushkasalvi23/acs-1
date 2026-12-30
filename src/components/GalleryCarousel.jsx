@@ -41,7 +41,7 @@ const useSwipe = (onPrev, onNext) => {
     };
 };
 
-const PhotoViewer = ({ images, index, label, altFor, onChange, onClose }) => {
+export const PhotoViewer = ({ images, index, label, altFor, onChange, onClose }) => {
     const dialogRef = useRef(null);
     const n = images.length;
     const prev = useCallback(() => onChange((index - 1 + n) % n), [index, n, onChange]);

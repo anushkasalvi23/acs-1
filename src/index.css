@@ -1,11 +1,31 @@
 /* =========================================================================
    Global foundation: design tokens, base elements, shared components.
-   Plus Jakarta Sans is loaded once in index.html.
+   Brand fonts: Cecilia LT Pro (headings), Gotham Book (body).
+   Their files go in public/fonts/ (see the README there). Until then, a copy
+   installed on the visitor's device is used, else the fallbacks loaded in
+   index.html.
    ========================================================================= */
+
+/* One face covering every weight, so headings are never faux-bolded */
+@font-face {
+  font-family: "Cecilia LT Pro";
+  src: local("Cecilia LT Pro Bold"), local("CeciliaLTPro-Bold"),
+    url("/fonts/CeciliaLTPro-Bold.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gotham Book";
+  src: local("Gotham Book"), local("Gotham-Book"), url("/fonts/Gotham-Book.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
 
 :root {
   /* Typeface */
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Cecilia LT Pro", "Zilla Slab", Rockwell, Georgia, serif;
+  --font-sans: "Gotham Book", "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; /* body */
 
   /* Colour theme (unchanged brand values) */
   --primary-color: #2a328f;
@@ -35,13 +55,14 @@
   --fs-body: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
   --fs-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
   --fs-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  --fs-h2: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
-  --fs-h1: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  --fs-h2: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+  --fs-h1: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
   --fs-banner: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
-  --fs-display: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+  --fs-display: clamp(2rem, 1.35rem + 2.7vw, 3.25rem);
+  --fs-page-title: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem); /* banner h1 */
 
   /* Legacy aliases kept for page stylesheets */
-  --heading: var(--font-sans);
+  --heading: var(--font-heading);
   --sub-heading: var(--font-sans);
   --heading-size: var(--fs-h1);
   --sub-heading-size: var(--fs-h3);
@@ -131,7 +152,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-sans);
+  font-family: var(--font-heading);
   line-height: 1.25;
   text-wrap: balance;
 }

@@ -55,7 +55,7 @@
 
 .programsPage .Prog_banner_heading h1 {
   color: var(--white);
-  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  font-size: var(--fs-page-title);
   font-weight: 800;
   letter-spacing: -0.02em;
   text-shadow: 0 2px 16px rgba(20, 26, 92, 0.45);
@@ -137,7 +137,7 @@
 
 .programsPage .Prog_card_media {
   flex-shrink: 0; /* keep every image the same height, whatever the text length */
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 2 / 1;
   overflow: hidden;
   background: var(--background-light);
 }
@@ -154,13 +154,13 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-md);
-  padding: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  gap: var(--space-sm);
+  padding: clamp(1.125rem, 0.9rem + 1vw, 1.75rem);
 }
 
 .programsPage .Prog_card_title {
   color: var(--primary-color);
-  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -200,7 +200,17 @@
 /* ---------- Read more ---------- */
 
 .programsPage .Prog_card_text {
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--space-2xs);
+}
+
+/* Compact copy so a whole description fits on a phone without tapping */
+.programsPage .Prog_card_text .Clamp_box {
+  --clamp-line-height: 1.55;
+  font-size: var(--fs-small);
+}
+
+.programsPage .Prog_card_text .Clamp_box p + p {
+  margin-top: var(--space-xs);
 }
 
 .Clamp_box {

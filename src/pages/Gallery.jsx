@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { GalleryHorizontal, LayoutGrid } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Loading from '../components/Loading';
 import GalleryCarousel from '../components/GalleryCarousel';
+import GalleryGrid from '../components/GalleryGrid';
 import client from '../sanity/sanityClient';
 import useBannerTitleContrast from '../hooks/useBannerTitleContrast';
 import { cleanText, imageUrl } from '../utils/content';
@@ -13,10 +15,16 @@ const QUERY = `*[_type == "galleryPage"][0]{
   gallery[]{ _key, galleryHeading, cardVisibility, galleryImage }
 }`;
 
+const VIEWS = [
+    { key: 'carousel', label: 'One by one', Icon: GalleryHorizontal },
+    { key: 'grid', label: 'Grid', Icon: LayoutGrid },
+];
+
 const Gallery = () => {
     const [pageData, setPageData] = useState(null);
     const [error, setError] = useState(false);
     const [selectedKey, setSelectedKey] = useState(null);
+    const [view, setView] = useState('carousel'); // stays as picked while switching albums
     const tabRefs = useRef({});
     const bannerRef = useRef(null);
     const bannerTitleRef = useRef(null);
@@ -161,11 +169,32 @@ const Gallery = () => {
                                 </p>
                             </div>
 
-                            <GalleryCarousel
-                                key={activeAlbum.key}
-                                images={activeAlbum.images}
-                                label={activeAlbum.title}
-                            />
+                            <div className="Gal_views" role="group" aria-label="Photo layout">
+                                {VIEWS.map(({ key, label, Icon }) => (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        className={`Gal_view${view === key ? ' is-selected' : ''}`}
+                                        aria-pressed={view === key}
+                                        onClick={() => setView(key)}
+                                    >
+                                        <Icon size={18} aria-hidden="true" />
+                                        {label}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {view === 'grid' ? (
+                                <div className="Gal_container">
+                                    <GalleryGrid key={activeAlbum.key} images={activeAlbum.images} label={activeAlbum.title} />
+                                </div>
+                            ) : (
+                                <GalleryCarousel
+                                    key={activeAlbum.key}
+                                    images={activeAlbum.images}
+                                    label={activeAlbum.title}
+                                />
+                            )}
                         </div>
                     </section>
                 ) : (

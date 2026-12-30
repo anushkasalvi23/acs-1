@@ -42,7 +42,7 @@ const ProgramCard = ({ program }) => {
             <div className="Prog_card_body">
                 <h3 className="Prog_card_title">{title}</h3>
                 {price && <p className="Prog_card_price">{price}</p>}
-                <ClampText paragraphs={paragraphs} lines={5} className="Prog_card_text" />
+                <ClampText paragraphs={paragraphs} lines={18} className="Prog_card_text" />
                 {program.link && (
                     <a className="Prog_card_button" href={program.link} target="_blank" rel="noopener noreferrer">
                         {buttonText}

@@ -57,7 +57,7 @@
 .contactPage .Ct_banner_heading h1,
 .contactPage .Ct_banner_heading.banner-title--on-light h1 {
   color: var(--white);
-  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  font-size: var(--fs-page-title);
   font-weight: 800;
   letter-spacing: -0.02em;
   text-shadow: 0 2px 16px rgba(20, 26, 92, 0.55), 0 1px 3px rgba(20, 26, 92, 0.4);
@@ -109,7 +109,7 @@
 
 .contactPage .Ct_panel_title {
   color: var(--white);
-  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  font-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.875rem);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -202,7 +202,7 @@
 
 .contactPage .Ct_form_head h2 {
   color: var(--primary-color);
-  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -435,7 +435,7 @@
 
 .contactPage .Ct_done h2 {
   color: var(--primary-color);
-  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
   font-weight: 800;
 }
 

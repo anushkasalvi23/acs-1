@@ -59,6 +59,7 @@
 .HomePage .Home_hero h1 {
   max-width: 15ch;
   color: var(--white);
+  font-family: "Plus Jakarta Sans", var(--font-sans); /* this heading only */
   font-size: var(--fs-display);
   font-weight: 800;
   line-height: 1.05;
@@ -215,7 +216,7 @@
 .HomePage .Home_card_img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 2 / 1;
   height: auto;
   object-fit: cover;
 }
@@ -429,13 +430,18 @@
 }
 
 .HomePage .Home_podcast_list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  display: flex;
+  justify-content: safe center;
   gap: var(--space-lg);
+  overflow-x: auto;
+  /* room for the card shadow and hover lift inside the scroll area */
+  padding-block: var(--space-xs) var(--space-lg);
 }
 
 .HomePage .Home_podcast_list li {
   display: flex;
+  flex: 0 1 24rem;
+  min-width: 14rem;
 }
 
 .HomePage .Home_podcast_item {
@@ -577,6 +583,18 @@
 
   .HomePage .Home_podcast_featured {
     grid-template-columns: 1fr;
+  }
+
+  /* one line doesn't fit a phone, so stack the episodes */
+  .HomePage .Home_podcast_list {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .HomePage .Home_podcast_list li {
+    flex: none;
+    width: min(100%, 24rem);
+    min-width: 0;
   }
 
   .HomePage .Home_podcast_featured_media img {
