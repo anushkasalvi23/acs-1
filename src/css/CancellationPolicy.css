@@ -1,0 +1,228 @@
+/* Cancellation policy: a deep-navy "notice board" band, not a card.
+   Each rule leads with its notice period so visitors can scan it at a glance. */
+
+.Policy {
+  background: var(--primary-deep);
+  color: var(--white);
+  padding: var(--space-section) 0;
+}
+
+.Policy ol,
+.Policy li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-indent: 0;
+}
+
+.Policy_inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+  gap: clamp(2rem, 1rem + 4vw, 5rem);
+  width: 100%;
+  max-width: calc(var(--container) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.Policy_aside {
+  align-self: start;
+  position: sticky;
+  top: calc(var(--nav-height) + var(--space-xl));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.Policy_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--blue-light);
+}
+
+.Policy_aside h2 {
+  color: var(--white);
+  font-size: var(--fs-h2);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.Policy_note {
+  max-width: 40ch;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}
+
+.Policy_toggleAll {
+  margin-top: var(--space-xs);
+  min-height: 44px;
+  padding: 0.5rem 1.25rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--white);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+
+.Policy_toggleAll:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--white);
+}
+
+.Policy :focus-visible {
+  outline-color: var(--white);
+}
+
+/* ---------- Rules ---------- */
+
+.Policy_list {
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.Policy_item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.Policy_item summary {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--space-xs);
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.2s var(--ease-out);
+}
+
+.Policy_item summary::-webkit-details-marker {
+  display: none;
+}
+
+.Policy_item summary:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.Policy_notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.5rem;
+  padding: var(--space-xs);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  text-align: center;
+}
+
+.Policy_notice--empty {
+  border-style: dashed;
+  background: transparent;
+}
+
+.Policy_notice_value {
+  color: var(--white);
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.Policy_notice_unit {
+  margin-top: 0.25rem;
+  color: var(--blue-light);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.Policy_label {
+  color: var(--white);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.Policy_chevron {
+  color: rgba(255, 255, 255, 0.7);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.Policy_item details[open] .Policy_chevron {
+  transform: rotate(180deg);
+}
+
+.Policy_body {
+  max-width: 68ch;
+  margin: 0 0 var(--space-lg);
+  padding: 0 var(--space-xs) 0 calc(5.5rem + var(--space-lg) + var(--space-xs));
+  color: rgba(255, 255, 255, 0.82);
+  font-size: var(--fs-body);
+  line-height: 1.75;
+}
+
+.Policy_body a,
+.Policy_note a {
+  color: var(--white);
+  text-decoration: underline;
+  text-decoration-color: rgba(224, 242, 254, 0.6);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.Policy_body a:hover,
+.Policy_note a:hover {
+  text-decoration-color: var(--white);
+}
+
+/* ---------- Tablet / mobile ---------- */
+
+@media (max-width: 900px) {
+  .Policy_inner {
+    grid-template-columns: 1fr;
+  }
+
+  .Policy_aside {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .Policy_item summary {
+    grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+    gap: var(--space-md);
+    padding: var(--space-md) 0;
+  }
+
+  .Policy_notice {
+    min-height: 4rem;
+  }
+
+  .Policy_notice_value {
+    font-size: 1.5rem;
+  }
+
+  .Policy_body {
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Policy_chevron {
+    transition: none;
+  }
+}
