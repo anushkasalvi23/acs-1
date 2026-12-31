@@ -10,6 +10,11 @@ import { cleanText, formatMoney, imageUrl, toAmount } from '../utils/content';
 import '../css/Membership.css';
 
 const PAGE_QUERY = `*[_type == "membershipsPage"][0]`;
+const ADMIN_EMAIL = 'admin@atlantacommunitysquash.org';
+// Plan cards that only offer the join button (matched on the CMS title, ignoring case).
+const NO_CONTACT_ADMIN = ['individual', 'family'];
+// Plan cards without a join button (same title matching).
+const NO_JOIN_BUTTON = ['juniors'];
 
 // Decide where a CMS plan entry belongs; editors can override with "Show As".
 const planKind = (plan) => {
@@ -41,6 +46,14 @@ const FeatureList = ({ features, className }) => {
         </ul>
     );
 };
+
+// The hidden plan name tells screen reader users which card each link belongs to.
+const ContactAdmin = ({ title }) => (
+    <a className="btn btn--outline btn--lg Mem_contact" href={`mailto:${ADMIN_EMAIL}`}>
+        Contact Admin
+        <span className="visually-hidden"> about {title}</span>
+    </a>
+);
 
 const PlanCard = ({ plan }) => {
     const title = cleanText(plan.title);
@@ -74,11 +87,14 @@ const PlanCard = ({ plan }) => {
 
                 <FeatureList features={plan.features} />
 
-                {plan.link && (
-                    <ExternalLink href={plan.link} className="Mem_plan_button">
-                        {cleanText(plan.buttonText) || `Join as ${title}`}
-                    </ExternalLink>
-                )}
+                <div className="Mem_plan_actions">
+                    {plan.link && !NO_JOIN_BUTTON.includes(title.toLowerCase()) && (
+                        <ExternalLink href={plan.link} className="Mem_plan_button">
+                            {cleanText(plan.buttonText) || `Join as ${title}`}
+                        </ExternalLink>
+                    )}
+                    {!NO_CONTACT_ADMIN.includes(title.toLowerCase()) && <ContactAdmin title={title} />}
+                </div>
             </div>
         </article>
     );
@@ -106,12 +122,7 @@ const OptionCard = ({ plan }) => {
                     </p>
                 )}
                 <FeatureList features={plan.features} className="Mem_features--compact" />
-                {plan.link && (
-                    <ExternalLink href={plan.link} className="Mem_option_link">
-                        {cleanText(plan.buttonText) || 'View details'}
-                        <ArrowUpRight size={18} aria-hidden="true" />
-                    </ExternalLink>
-                )}
+                <ContactAdmin title={title} />
             </div>
         </article>
     );

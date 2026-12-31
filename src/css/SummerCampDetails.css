@@ -1,0 +1,116 @@
+/* Summer camp schedule, prices and photos. */
+
+.programsPage .CampInfo {
+  padding: var(--space-section) 0;
+}
+
+.programsPage .CampInfo_dates {
+  margin: calc(-1 * var(--space-lg)) 0 var(--space-2xl);
+  color: var(--primary-deep);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  text-align: center;
+}
+
+.programsPage .CampInfo ul + ul {
+  margin-top: var(--space-2xl);
+}
+
+.programsPage .CampInfo_weeks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-sm);
+}
+
+.programsPage .CampInfo_weeks li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 4.5rem;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  background: var(--primary-color);
+  color: var(--white);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+.programsPage .CampInfo_weeks strong {
+  font-size: var(--fs-lead);
+  font-weight: 800;
+}
+
+.programsPage .CampInfo_options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-lg);
+}
+
+.programsPage .CampInfo_options > li {
+  flex: 0 1 24rem;
+  padding: clamp(1.125rem, 0.9rem + 1vw, 1.75rem);
+  border: 2px solid var(--primary-color);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.programsPage .CampInfo_options h3 {
+  color: var(--primary-color);
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.programsPage .CampInfo_options p {
+  margin-top: var(--space-2xs);
+  color: var(--primary-deep);
+  font-weight: 700;
+}
+
+.programsPage .CampInfo_options dl {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-xl);
+  margin: var(--space-md) 0 0;
+}
+
+.programsPage .CampInfo_options dt {
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+
+.programsPage .CampInfo_options dd {
+  margin: 0;
+  color: var(--primary-color);
+  font-size: var(--fs-lead);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.programsPage .CampInfo_photos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-md);
+}
+
+.programsPage .CampInfo_photos > li {
+  flex: 0 1 calc((100% - 2 * var(--space-md)) / 3);
+}
+
+.programsPage .CampInfo_photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 639px) {
+  .programsPage .CampInfo_photos > li {
+    flex-basis: calc((100% - var(--space-md)) / 2);
+  }
+}

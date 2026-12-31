@@ -190,7 +190,6 @@
   align-items: center;
   justify-content: center;
   min-height: 52px;
-  margin-top: auto;
   padding: 0.75rem 1.5rem;
   border-radius: var(--radius-pill);
   background: var(--primary-color);
@@ -204,6 +203,19 @@
 .membershipPage .Mem_plan_button:hover {
   background: var(--primary-hover);
   color: var(--white);
+}
+
+.membershipPage .Mem_plan_actions {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: auto;
+}
+
+/* ---------- Contact Admin (every membership card) ---------- */
+
+/* Pinned to the bottom of the smaller option cards. */
+.membershipPage .Mem_option .Mem_contact {
+  margin-top: auto;
 }
 
 /* ---------- Feature list (shared) ---------- */
@@ -266,7 +278,6 @@
 }
 
 .membershipPage .Mem_option {
-  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -274,12 +285,6 @@
   background: var(--white);
   border: 1px solid var(--mem-border);
   border-radius: 20px;
-  transition: border-color 0.2s var(--ease-out), box-shadow 0.3s var(--ease-out);
-}
-
-.membershipPage .Mem_option:hover {
-  border-color: rgba(42, 50, 143, 0.35);
-  box-shadow: var(--shadow-card);
 }
 
 .membershipPage .Mem_option_img {
@@ -321,7 +326,6 @@
   font-weight: 500;
 }
 
-.membershipPage .Mem_option_link,
 .membershipPage .Mem_coach_link {
   display: inline-flex;
   align-items: center;
@@ -333,19 +337,16 @@
   font-weight: 700;
 }
 
-.membershipPage .Mem_option_link::after,
 .membershipPage .Mem_coach_link::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 
-.membershipPage .Mem_option_link:focus-visible,
 .membershipPage .Mem_coach_link:focus-visible {
   outline: none;
 }
 
-.membershipPage .Mem_option_link:focus-visible::after,
 .membershipPage .Mem_coach_link:focus-visible::after {
   outline: 3px solid var(--primary-color);
   outline-offset: -3px;

@@ -1,0 +1,88 @@
+/* School programs on the Programs page: photo cards. */
+
+.programsPage .Schools {
+  padding: var(--space-section) 0;
+  border-top: 1px solid var(--prog-border);
+}
+
+.programsPage .Schools_intro {
+  max-width: 60ch;
+  margin: calc(-1 * var(--space-lg)) auto var(--space-2xl);
+  color: var(--text-muted);
+  font-size: var(--fs-lead);
+  text-align: center;
+}
+
+.programsPage .Schools_grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1.25rem, 0.9rem + 1.2vw, 1.75rem);
+}
+
+.programsPage .Schools_grid > li {
+  display: flex;
+  flex: 0 1 calc((100% - 2 * clamp(1.25rem, 0.9rem + 1.2vw, 1.75rem)) / 3);
+  min-width: 0;
+}
+
+.programsPage .Schools_card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--prog-border);
+  border-radius: var(--radius-lg);
+}
+
+.programsPage .Schools_card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.programsPage .Schools_body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: clamp(1.125rem, 0.9rem + 1vw, 1.5rem);
+}
+
+.programsPage .Schools_body h3 {
+  color: var(--primary-color);
+  font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  font-weight: 800;
+}
+
+.programsPage .Schools_body p {
+  color: var(--text-muted);
+  font-size: var(--fs-body);
+}
+
+.programsPage .Schools_body a {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2xs);
+  min-height: 44px;
+  color: var(--primary-color);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 1023px) {
+  .programsPage .Schools_grid > li {
+    flex-basis: calc((100% - clamp(1.25rem, 0.9rem + 1.2vw, 1.75rem)) / 2);
+  }
+}
+
+@media (max-width: 639px) {
+  .programsPage .Schools_grid > li {
+    flex-basis: 100%;
+  }
+}

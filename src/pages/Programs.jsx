@@ -4,6 +4,8 @@ import Footer from '../components/Footer';
 import Loading from '../components/Loading';
 import ClampText from '../components/ClampText';
 import SummerCampFeature from '../components/SummerCampFeature';
+import SummerCampDetails, { hasCampDetails } from '../components/SummerCampDetails';
+import SchoolPrograms from '../components/SchoolPrograms';
 import client from '../sanity/sanityClient';
 import useBannerTitleContrast from '../hooks/useBannerTitleContrast';
 import { cleanText, imageUrl, toParagraphs } from '../utils/content';
@@ -14,6 +16,7 @@ const QUERY = `{
     programsBanner,
     showAdultProgramming, adultProgramming,
     showJuniorProgramming, juniorProgramming,
+    showSchoolPrograms, schoolPrograms,
     showSummerCamp, summerCamp,
     callToAction
   },
@@ -118,7 +121,9 @@ const Programs = () => {
         enabledTabs.find((t) => t.key === 'junior') ||
         enabledTabs[0];
     const showCamp = page.showSummerCamp && page.summerCamp?.image?.asset;
-    const isEmpty = !activeTab && !showCamp;
+    const showCampDetails = page.showSummerCamp && hasCampDetails(page.summerCamp);
+    const schools = page.showSchoolPrograms === false ? [] : (page.schoolPrograms?.schools || []).filter((s) => s?.name);
+    const isEmpty = !activeTab && !showCamp && !showCampDetails && !schools.length;
     const scheduleUrl = page.callToAction?.buttonLink || SCHEDULE_URL;
 
     const selectTab = (key, focus = false) => {
@@ -234,7 +239,10 @@ const Programs = () => {
                     </section>
                 )}
 
+                {schools.length > 0 && <SchoolPrograms content={page.schoolPrograms} schools={schools} />}
+
                 {showCamp && <SummerCampFeature camp={page.summerCamp} />}
+                {showCampDetails && <SummerCampDetails camp={page.summerCamp} />}
             </main>
 
             <Footer />
