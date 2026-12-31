@@ -118,6 +118,8 @@ const HomePage = () => {
         ourStrengthHeading,
         ourStrengthSubheading,
         ourStrengthDescription,
+        ourStrengthPhoto,
+        ourStrengthPhotoAlt,
         showJoinSection,
         joinHeading,
         joinButtonText,
@@ -135,6 +137,10 @@ const HomePage = () => {
         .map((episode, index) => ({ episode, index }))
         .filter(({ index }) => index !== activeIndex);
     const joinBg = imageUrl(joinBackgroundImage, 1600);
+    // fit('max') so a small upload is never stretched
+    const strengthPhoto = ourStrengthPhoto?.asset
+        ? urlFor(ourStrengthPhoto).width(1800).fit('max').auto('format').url()
+        : null;
 
     const selectEpisode = (index) => {
         setSelectedIndex(index);
@@ -206,17 +212,28 @@ const HomePage = () => {
                             )}
                         </div>
                         <div className="Home_strength_media">
-                            <picture className="Home_strength_photo">
-                                <source srcSet="/comunity-photo.avif" type="image/avif" />
-                                <img
-                                    src="/comunity-photo.jpg"
-                                    alt="A collage of ACS members, juniors and coaches at events and on court"
-                                    width="1314"
-                                    height="451"
-                                    loading="lazy"
-                                    decoding="async"
-                                />
-                            </picture>
+                            {strengthPhoto ? (
+                                <picture className="Home_strength_photo">
+                                    <img
+                                        src={strengthPhoto}
+                                        alt={ourStrengthPhotoAlt || 'Atlanta Community Squash community'}
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                </picture>
+                            ) : (
+                                <picture className="Home_strength_photo">
+                                    <source srcSet="/comunity-photo.avif" type="image/avif" />
+                                    <img
+                                        src="/comunity-photo.jpg"
+                                        alt="A collage of ACS members, juniors and coaches at events and on court"
+                                        width="1314"
+                                        height="451"
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                </picture>
+                            )}
                         </div>
                     </section>
                 )}
